@@ -1,0 +1,371 @@
+@import url('@ionic/angular/css/core.css');
+@import url('@ionic/angular/css/normalize.css');
+@import url('@ionic/angular/css/structure.css');
+@import url('@ionic/angular/css/typography.css');
+@import url('@ionic/angular/css/palettes/dark.class.css');
+
+:root {
+  --app-surface: #ffffff;
+  --app-border: #e1e6df;
+  --app-muted: #5d6860;
+  --app-income: #1b7a48;
+  --app-expense: #c0352b;
+  --app-notice: #b7791f;
+  // Pareja validada para daltonismo; los tonos de texto se confunden en una gráfica.
+  --app-chart-income: #12683b;
+  --app-chart-expense: #e8695e;
+  --app-warning: #c2570c;
+  --app-radius: 18px;
+  --app-column: 640px;
+
+  --ion-background-color: #f4f6f3;
+  --ion-background-color-rgb: 244, 246, 243;
+  --ion-text-color: #17201a;
+  --ion-text-color-rgb: 23, 32, 26;
+  --ion-toolbar-background: #f4f6f3;
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-color: #5d6860;
+  --ion-tab-bar-color-selected: #1b7a48;
+
+  --ion-color-primary: #1b7a48;
+  --ion-color-primary-rgb: 27, 122, 72;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #186b3f;
+  --ion-color-primary-tint: #32875a;
+
+  --ion-color-success: #1b7a48;
+  --ion-color-success-contrast: #ffffff;
+
+  --ion-color-danger: #c0352b;
+  --ion-color-danger-rgb: 192, 53, 43;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a92f26;
+  --ion-color-danger-tint: #c64940;
+}
+
+// Se repite .md/.ios para igualar la especificidad de la paleta oscura de Ionic.
+.ion-palette-dark,
+.ion-palette-dark.md,
+.ion-palette-dark.ios {
+  color-scheme: dark;
+
+  --app-surface: #1b211d;
+  --app-border: #2c352f;
+  --app-muted: #a0aca3;
+  --app-income: #58c98a;
+  --app-expense: #ff8176;
+  --app-notice: #e5b454;
+  --app-chart-income: #4ab57a;
+  --app-chart-expense: #c73a30;
+  --app-warning: #ff9d5c;
+
+  --ion-background-color: #111512;
+  --ion-background-color-rgb: 17, 21, 18;
+  --ion-text-color: #edf2ee;
+  --ion-text-color-rgb: 237, 242, 238;
+  --ion-toolbar-background: #111512;
+  --ion-tab-bar-background: #1b211d;
+  --ion-tab-bar-color: #a0aca3;
+  --ion-tab-bar-color-selected: #58c98a;
+
+  --ion-color-primary: #58c98a;
+  --ion-color-primary-rgb: 88, 201, 138;
+  --ion-color-primary-contrast: #0b1a11;
+  --ion-color-primary-contrast-rgb: 11, 26, 17;
+  --ion-color-primary-shade: #4db179;
+  --ion-color-primary-tint: #69ce96;
+}
+
+html:not(.ion-palette-dark) {
+  color-scheme: light;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+ion-content.app-page {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 8px;
+  --padding-bottom: 96px;
+
+  &::part(scroll) {
+    // Columna legible también en un navegador de escritorio.
+    padding-inline: var(--app-gutter);
+  }
+}
+
+.app-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-card {
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+}
+
+// El aviso cubre la cabecera; así no bloquea sus botones.
+ion-toast.app-passive-toast::part(wrapper) {
+  pointer-events: none;
+}
+
+ion-button,
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Tamaño mínimo cómodo al tacto. */
+ion-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* El gris de Ionic no alcanza el contraste mínimo de 4,5:1. */
+ion-segment-button {
+  --color: var(--app-muted);
+}
+
+.app-section-title {
+  margin: 22px 4px 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+.app-card.app-rows {
+  padding: 0;
+}
+
+.app-rows {
+  margin: 0;
+  overflow: hidden;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--app-border);
+  }
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 16px;
+  color: inherit;
+  text-decoration: none;
+
+  &:active {
+    background: var(--app-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: -2px;
+  }
+
+  ion-icon {
+    flex: none;
+    font-size: 22px;
+    color: var(--app-muted);
+  }
+}
+
+.app-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-row-title,
+.app-row-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-row-title {
+  font-weight: 600;
+}
+
+.app-row-detail {
+  font-size: 0.85rem;
+  color: var(--app-muted);
+}
+
+.app-row-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &.income {
+    color: var(--app-income);
+  }
+
+  &.expense {
+    color: var(--app-expense);
+  }
+}
+
+.app-form {
+  display: grid;
+  // Impide que una fila desplazable ensanche el formulario.
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.app-field {
+  display: grid;
+  gap: 6px;
+
+  span {
+    font-size: 0.85rem;
+    color: var(--app-muted);
+  }
+
+  input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    background: var(--app-surface);
+    color: inherit;
+    font: inherit;
+  }
+
+  input:focus-visible {
+    border-color: var(--ion-color-primary);
+    outline: 1px solid var(--ion-color-primary);
+  }
+}
+
+.app-field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.app-hint {
+  margin: -12px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
+
+.app-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px dashed var(--app-muted);
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.92rem;
+  }
+}
+
+.app-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  ion-button {
+    text-transform: none;
+  }
+}
+
+.app-form-footer {
+  padding: 10px var(--app-gutter) calc(10px + var(--ion-safe-area-bottom, 0px));
+  border-top: 1px solid var(--app-border);
+  background: var(--ion-background-color);
+
+  p {
+    margin: 0 0 8px;
+    color: var(--app-expense);
+    text-align: center;
+  }
+
+  ion-button {
+    --border-radius: 14px;
+    min-height: 50px;
+    margin: 8px 0 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+// Se calcula en cada página para que use su propio ancho de columna.
+.ion-page {
+  --app-gutter: max(16px, calc((100% - var(--app-column)) / 2));
+}
+
+@media (min-width: 1024px) {
+  // Los textos usan rem: crecen todos a la vez, según el ancho de la ventana.
+  html {
+    font-size: clamp(17px, 9px + 0.6vw, 24px);
+  }
+
+  .ion-page {
+    --app-column: 42rem;
+  }
+
+  .ion-page:has(> ion-content.app-wide) {
+    --app-column: 66rem;
+  }
+
+  ion-header ion-toolbar {
+    padding-inline: calc(var(--app-gutter) - 4px);
+  }
+
+  ion-segment-button {
+    font-size: 0.92rem;
+  }
+
+  ion-content.app-page {
+    --padding-top: 16px;
+  }
+
+  .app-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+
+    > div > :first-child {
+      margin-top: 0;
+    }
+  }
+
+  ion-fab[horizontal='end'],
+  ion-fab.fab-horizontal-end {
+    inset-inline-end: calc(var(--app-gutter) / 2);
+  }
+
+  a.app-row:hover {
+    background: var(--ion-background-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

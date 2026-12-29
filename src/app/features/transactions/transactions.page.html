@@ -1,0 +1,126 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>{{ title() }}</ion-title>
+    @if (monthOffset() !== null) {
+      <ion-buttons slot="end">
+        <ion-button aria-label="Mes anterior" (click)="moveMonth(-1)">
+          <ion-icon slot="icon-only" name="chevron-back-outline" aria-hidden="true" />
+        </ion-button>
+        <ion-button aria-label="Mes siguiente" [disabled]="monthOffset() === 0" (click)="moveMonth(1)">
+          <ion-icon slot="icon-only" name="chevron-forward-outline" aria-hidden="true" />
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (ledger.ready()) {
+    <div class="periods" role="group" aria-label="Periodo">
+      @for (option of periods; track option.label) {
+        <button
+          type="button"
+          [attr.aria-pressed]="isSelected(option.value)"
+          (click)="period.set(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+      <button type="button" [attr.aria-pressed]="period().kind === 'custom'" (click)="selectCustom()">
+        Rango
+      </button>
+    </div>
+
+    @if (period().kind === 'custom') {
+      <div class="app-field-pair range">
+        <label class="app-field">
+          <span>Desde</span>
+          <input #from type="date" [value]="typedRange().from" (change)="setRange(from.value, to.value)" />
+        </label>
+        <label class="app-field">
+          <span>Hasta</span>
+          <input #to type="date" [value]="typedRange().to" (change)="setRange(from.value, to.value)" />
+        </label>
+      </div>
+    }
+
+    <div class="filters">
+      <select
+        aria-label="Categoría"
+        [class.active]="categoryId()"
+        [value]="categoryId()"
+        #category
+        (change)="categoryId.set(category.value)"
+      >
+        <option value="">Toda categoría</option>
+        @for (group of categoryGroups(); track group.label) {
+          <optgroup [label]="group.label">
+            @for (option of group.categories; track option.id) {
+              <option [value]="option.id" [selected]="option.id === categoryId()">
+                {{ option.name }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+      <select
+        aria-label="Cuenta"
+        [class.active]="accountId()"
+        [value]="accountId()"
+        #account
+        (change)="accountId.set(account.value)"
+      >
+        <option value="">Toda cuenta</option>
+        @for (option of ledger.accounts(); track option.id) {
+          <option [value]="option.id" [selected]="option.id === accountId()">{{ option.name }}</option>
+        }
+      </select>
+    </div>
+
+    @if (flows().length) {
+      <div class="app-card">
+        @for (flow of flows(); track flow.currency) {
+          <div class="flow">
+            <div>
+              <span>Ingresos</span>
+              <strong class="income">{{ flow.income | money: flow.currency }}</strong>
+            </div>
+            <div>
+              <span>Gastos</span>
+              <strong class="expense">{{ flow.expense | money: flow.currency }}</strong>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (filtered().length) {
+      <app-transaction-list [transactions]="visible()" />
+      @if (visible().length < filtered().length) {
+        <ion-button class="more" fill="clear" expand="block" (click)="showMore()">
+          Mostrar más ({{ filtered().length - visible().length }})
+        </ion-button>
+      }
+    } @else if (hasFilters()) {
+      <app-empty-state
+        icon="swap-vertical-outline"
+        heading="Nada coincide con los filtros"
+        message="Prueba con otro periodo, categoría o cuenta."
+      >
+        <ion-button fill="outline" (click)="clearFilters()">Quitar filtros</ion-button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state
+        icon="swap-vertical-outline"
+        heading="Sin movimientos en este periodo"
+        message="Registra un gasto, un ingreso o una transferencia con el botón +."
+      />
+    }
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/transactions/new" aria-label="Registrar movimiento">
+      <ion-icon name="add-outline" aria-hidden="true" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

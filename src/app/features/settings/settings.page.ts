@@ -1,0 +1,113 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonRouterLinkWithHref,
+  IonSegment, IonSegmentButton, IonTitle, IonToolbar,
+} from '@ionic/angular';
+import { ThemePreference } from '../../core/models';
+import { SettingsService } from '../../core/services/settings.service';
+import { StorageService } from '../../core/services/storage.service';
+
+@Component({
+  selector: 'app-settings-page',
+  imports: [
+    IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonSegment,
+    IonRouterLinkWithHref, IonSegmentButton, IonTitle, IonToolbar, RouterLink,
+  ],
+  template: `
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-back-button defaultHref="/tabs/dashboard" text="" aria-label="Volver" />
+        </ion-buttons>
+        <ion-title>Configuración</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="app-page">
+      <section class="app-card">
+        <h2><ion-icon name="moon-outline" aria-hidden="true" /> Tema</h2>
+        <ion-segment
+          [value]="settings.theme()"
+          (ionChange)="onThemeChange($event.detail.value)"
+          aria-label="Tema"
+        >
+          @for (option of themes; track option.value) {
+            <ion-segment-button [value]="option.value">
+              <ion-label>{{ option.label }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+      </section>
+
+      <nav class="app-card app-rows" aria-label="Opciones">
+        <a class="app-row" routerLink="/categories" routerDirection="forward">
+          <ion-icon name="pricetags-outline" aria-hidden="true" />
+          <span class="app-row-text app-row-title">Categorías</span>
+          <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+        </a>
+        <a class="app-row" routerLink="/budgets" routerDirection="forward">
+          <ion-icon name="pie-chart-outline" aria-hidden="true" />
+          <span class="app-row-text app-row-title">Presupuestos</span>
+          <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+        </a>
+        <a class="app-row" routerLink="/backup" routerDirection="forward">
+          <ion-icon name="shield-checkmark-outline" aria-hidden="true" />
+          <span class="app-row-text app-row-title">Respaldo y datos</span>
+          <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+        </a>
+      </nav>
+
+      <section class="app-card">
+        <h2><ion-icon name="shield-checkmark-outline" aria-hidden="true" /> Tus datos</h2>
+        <p>Se guardan solo en este dispositivo. No se envían a ningún servidor.</p>
+        @if (storage.isPersistent()) {
+          <p>El navegador no los borrará por falta de espacio.</p>
+        } @else {
+          <p>El navegador podría borrarlos si falta espacio. Instalar la app reduce ese riesgo.</p>
+        }
+      </section>
+    </ion-content>
+  `,
+  styles: `
+    nav,
+    nav + section {
+      margin-top: 12px;
+    }
+    a + a {
+      border-top: 1px solid var(--app-border);
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    p {
+      margin: 0;
+      line-height: 1.5;
+      color: var(--app-muted);
+    }
+    p + p {
+      margin-top: 8px;
+    }
+  `,
+})
+export class SettingsPage {
+  protected readonly settings = inject(SettingsService);
+  protected readonly storage = inject(StorageService);
+
+  protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
+    { value: 'light', label: 'Claro' },
+    { value: 'dark', label: 'Oscuro' },
+    { value: 'system', label: 'Sistema' },
+  ];
+
+  protected async onThemeChange(value: unknown): Promise<void> {
+    const option = this.themes.find((theme) => theme.value === value);
+    if (option) {
+      await this.settings.setTheme(option.value);
+    }
+  }
+}

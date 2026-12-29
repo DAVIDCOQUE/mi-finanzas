@@ -1,0 +1,99 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/accounts" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ current() ? 'Editar cuenta' : 'Nueva cuenta' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (loaded()) {
+    <form id="account-form" class="app-form" [formGroup]="form" (ngSubmit)="save()">
+      @if (suggestions().length) {
+        <div class="app-suggestions" role="group" aria-label="Sugerencias">
+          @for (suggestion of suggestions(); track suggestion.name) {
+            <button type="button" (click)="applySuggestion(suggestion)">{{ suggestion.name }}</button>
+          }
+        </div>
+      }
+
+      <label class="app-field">
+        <span>Nombre</span>
+        <input type="text" formControlName="name" maxlength="40" autocomplete="off" />
+      </label>
+
+      <app-choice-group label="Tipo" formControlName="type" [choices]="typeChoices()" />
+
+      <app-amount-input
+        [label]="isCredit() ? 'Deuda inicial' : 'Saldo inicial'"
+        formControlName="initialBalance"
+        [currency]="currency()"
+      />
+      @if (current(); as account) {
+        <p class="app-hint">
+          @if (isCredit() && balance() <= 0) {
+            Deuda actual: {{ 0 - balance() | money: account.currency }}.
+          } @else {
+            Saldo actual: {{ balance() | money: account.currency }}.
+          }
+          Resulta de este importe y de los movimientos registrados.
+        </p>
+      } @else {
+        <p class="app-hint">
+          {{ isCredit() ? 'Lo que debes hoy en la tarjeta.' : 'Lo que tienes hoy en la cuenta.' }}
+        </p>
+      }
+
+      @if (isCredit()) {
+        <app-amount-input label="Cupo total" formControlName="creditLimit" [currency]="currency()" />
+        <div class="app-field-pair">
+          <label class="app-field">
+            <span>Día de corte</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="1 a 31"
+              autocomplete="off"
+              formControlName="statementDay"
+            />
+          </label>
+          <label class="app-field">
+            <span>Día límite de pago</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              placeholder="1 a 31"
+              autocomplete="off"
+              formControlName="paymentDueDay"
+            />
+          </label>
+        </div>
+      }
+
+      <app-choice-group label="Moneda" formControlName="currency" [choices]="currencyChoices" />
+
+      @if (current(); as account) {
+        <div class="app-secondary-actions">
+          <ion-button fill="clear" color="medium" [disabled]="saving()" (click)="toggleActive()">
+            {{ account.isActive ? 'Desactivar cuenta' : 'Reactivar cuenta' }}
+          </ion-button>
+          @if (!hasTransactions()) {
+            <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove()">
+              Eliminar cuenta
+            </ion-button>
+          }
+        </div>
+      }
+    </form>
+  }
+</ion-content>
+
+<ion-footer class="ion-no-border app-form-footer">
+  @if (submitted() && problem(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
+  <ion-button expand="block" [disabled]="!loaded() || saving()" (click)="save()">Guardar</ion-button>
+</ion-footer>

@@ -1,0 +1,81 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/dashboard" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Presupuestos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        routerLink="/budgets/new"
+        [queryParams]="{ month: month() }"
+        aria-label="Crear presupuesto"
+      >
+        <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <div class="month">
+    <ion-button fill="clear" aria-label="Mes anterior" (click)="moveMonth(-1)">
+      <ion-icon slot="icon-only" name="chevron-back-outline" aria-hidden="true" />
+    </ion-button>
+    <h2>{{ monthTitle() }}</h2>
+    <ion-button fill="clear" aria-label="Mes siguiente" (click)="moveMonth(1)">
+      <ion-icon slot="icon-only" name="chevron-forward-outline" aria-hidden="true" />
+    </ion-button>
+  </div>
+
+  @if (ledger.ready()) {
+    @if (rows().length) {
+      <section class="app-card">
+        <div class="line">
+          <strong>{{ total().spent | money: currency() }}</strong>
+          <span class="detail">de {{ total().amount | money: currency() }}</span>
+        </div>
+        <app-progress-bar label="Total del mes" [usage]="total().usage" [level]="total().level" />
+        <span class="detail">
+          {{ total().remaining < 0 ? 'Superado en' : 'Te quedan' }}
+          {{ (total().remaining < 0 ? -total().remaining : total().remaining) | money: currency() }}
+        </span>
+      </section>
+      <ul class="app-card app-rows">
+        @for (row of rows(); track row.id) {
+          <li>
+            <a class="budget" [routerLink]="['/budgets', row.id]" routerDirection="forward">
+              <span class="line">
+                <span class="name">
+                  <ion-icon [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
+                  {{ row.name }}
+                </span>
+                <span class="detail" [class]="row.level">{{ row.note }}</span>
+              </span>
+              <app-progress-bar [label]="row.name" [usage]="row.usage" [level]="row.level" />
+              <span class="line detail">
+                <span>{{ row.spent | money: currency() }} de {{ row.amount | money: currency() }}</span>
+                @if (row.remaining >= 0) {
+                  <span>Quedan {{ row.remaining | money: currency() }}</span>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        icon="pie-chart-outline"
+        heading="Sin presupuestos este mes"
+        message="Ponle un límite a las categorías que quieras vigilar."
+      >
+        @if (copySource(); as source) {
+          <ion-button [disabled]="copying()" (click)="copyPrevious()">Copiar de {{ source }}</ion-button>
+        } @else {
+          <ion-button routerLink="/budgets/new" [queryParams]="{ month: month() }">
+            Crear presupuesto
+          </ion-button>
+        }
+      </app-empty-state>
+    }
+  }
+</ion-content>

@@ -1,0 +1,102 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/goals" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ current() ? 'Editar meta' : 'Nueva meta' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (loaded()) {
+    <form class="app-form" [formGroup]="form" (ngSubmit)="save()">
+      <label class="app-field">
+        <span>Nombre</span>
+        <input type="text" formControlName="name" maxlength="60" autocomplete="off" />
+      </label>
+      <label class="app-field">
+        <span>Descripción (opcional)</span>
+        <input type="text" formControlName="description" maxlength="160" autocomplete="off" />
+      </label>
+      <label class="app-field">
+        <span>Fecha límite</span>
+        <input type="date" formControlName="deadline" />
+      </label>
+      @if (current()) {
+        <app-choice-group label="Estado" formControlName="status" [choices]="statusChoices" />
+      }
+
+      <ng-container formArrayName="indicators">
+        @for (group of form.controls.indicators.controls; track group; let index = $index) {
+          <section class="app-card indicator" [formGroupName]="index" aria-label="Indicador">
+            <label class="app-field">
+              <span>Qué vas a medir</span>
+              <input
+                type="text"
+                formControlName="label"
+                maxlength="60"
+                placeholder="Por ejemplo, semanas completadas"
+                autocomplete="off"
+              />
+            </label>
+            <app-choice-group
+              label="Se mide en"
+              formControlName="kind"
+              [choices]="kindChoices"
+              (change)="resetValues(index)"
+            />
+            @if (kinds()[index] === 'money') {
+              <app-amount-input label="Avance" formControlName="current" [currency]="currency()" />
+              <app-amount-input label="Objetivo" formControlName="target" [currency]="currency()" />
+            } @else {
+              <div class="app-field-pair">
+                <label class="app-field">
+                  <span>Avance{{ kinds()[index] === 'percentage' ? ' (%)' : '' }}</span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="7"
+                    placeholder="0"
+                    autocomplete="off"
+                    formControlName="current"
+                  />
+                </label>
+                <label class="app-field">
+                  <span>Objetivo{{ kinds()[index] === 'percentage' ? ' (%)' : '' }}</span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="7"
+                    autocomplete="off"
+                    formControlName="target"
+                  />
+                </label>
+              </div>
+            }
+            @if (form.controls.indicators.length > 1) {
+              <ion-button fill="clear" color="medium" (click)="removeIndicator(index)">
+                Quitar indicador
+              </ion-button>
+            }
+          </section>
+        }
+      </ng-container>
+
+      <div class="app-secondary-actions">
+        <ion-button fill="clear" (click)="addIndicator()">Agregar indicador</ion-button>
+        @if (current(); as goal) {
+          <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove(goal)">
+            Eliminar meta
+          </ion-button>
+        }
+      </div>
+    </form>
+  }
+</ion-content>
+
+<ion-footer class="ion-no-border app-form-footer">
+  @if (submitted() && problem(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
+  <ion-button expand="block" [disabled]="!loaded() || saving()" (click)="save()">Guardar</ion-button>
+</ion-footer>

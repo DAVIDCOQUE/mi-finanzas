@@ -1,0 +1,69 @@
+h2 {
+  margin: 24px 4px 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.note {
+  margin: 8px 4px 0;
+  font-size: 0.85rem;
+  color: var(--app-muted);
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.comparison {
+  display: grid;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  strong {
+    text-align: right;
+  }
+
+  small {
+    font-weight: 400;
+  }
+}
+
+.good {
+  color: var(--app-income);
+}
+
+.bad {
+  color: var(--app-expense);
+}
+
+table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px 0;
+  border-top: 1px solid var(--app-border);
+  text-align: right;
+}
+
+th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+thead th {
+  border-top: 0;
+  font-weight: 500;
+  color: var(--app-muted);
+}

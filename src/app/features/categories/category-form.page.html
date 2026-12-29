@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/categories" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ current() ? 'Editar categoría' : 'Nueva categoría' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (loaded()) {
+    <form class="app-form" [formGroup]="form" (ngSubmit)="save()">
+      <label class="app-field">
+        <span>Nombre</span>
+        <input type="text" formControlName="name" maxlength="30" autocomplete="off" />
+      </label>
+      @if (!current()) {
+        <app-choice-group label="Tipo" formControlName="kind" [choices]="kindChoices" />
+      }
+      <app-choice-group label="Icono" formControlName="icon" [choices]="iconChoices" [compact]="true" />
+      <app-choice-group label="Color" formControlName="color" [choices]="colorChoices()" [compact]="true" />
+
+      @if (current(); as category) {
+        <p class="app-hint">Una categoría inactiva no aparece al registrar, pero conserva su historial.</p>
+        <div class="app-secondary-actions">
+          <ion-button fill="clear" color="medium" [disabled]="saving()" (click)="toggleActive(category)">
+            {{ category.isActive ? 'Desactivar categoría' : 'Reactivar categoría' }}
+          </ion-button>
+          @if (!hasTransactions()) {
+            <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove(category)">
+              Eliminar categoría
+            </ion-button>
+          }
+        </div>
+      }
+    </form>
+  }
+</ion-content>
+
+<ion-footer class="ion-no-border app-form-footer">
+  @if (submitted() && problem(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
+  <ion-button expand="block" [disabled]="!loaded() || saving()" (click)="save()">Guardar</ion-button>
+</ion-footer>

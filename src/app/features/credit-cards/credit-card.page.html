@@ -1,0 +1,73 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/accounts" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ account()?.name ?? 'Tarjeta' }}</ion-title>
+    @if (account()) {
+      <ion-buttons slot="end">
+        <ion-button [routerLink]="['/accounts', id]" aria-label="Editar tarjeta">
+          <ion-icon slot="icon-only" name="create-outline" aria-hidden="true" />
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (ledger.ready()) {
+    @if (account(); as card) {
+      <section class="app-card">
+        <p class="caption">{{ balance() > 0 ? 'Saldo a favor' : 'Deuda actual' }}</p>
+        <p class="debt" [class.negative]="balance() < 0">
+          {{ (balance() < 0 ? -balance() : balance()) | money: card.currency }}
+        </p>
+        @if (status(); as status) {
+          <app-progress-bar label="Cupo utilizado" [usage]="status.usage" [level]="status.level" />
+          <dl>
+            <div>
+              <dt>Cupo disponible</dt>
+              <dd [class.negative]="status.availableCredit < 0">
+                {{ status.availableCredit | money: card.currency }}
+              </dd>
+            </div>
+            <div>
+              <dt>Cupo total</dt>
+              <dd>{{ details()!.creditLimit | money: card.currency }}</dd>
+            </div>
+            <div>
+              <dt>Próximo corte</dt>
+              <dd>{{ status.statement }}</dd>
+            </div>
+            <div>
+              <dt>Límite de pago</dt>
+              <dd [class.negative]="status.isPaymentNear">{{ status.payment }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="caption">Completa el cupo y las fechas para ver el crédito disponible.</p>
+          <div class="actions">
+            <ion-button fill="outline" [routerLink]="['/accounts', id]">Completar datos</ion-button>
+          </div>
+        }
+      </section>
+
+      @if (card.isActive) {
+        <div class="actions">
+          <ion-button routerLink="/transactions/new" [queryParams]="{ payTo: id }">Pagar</ion-button>
+          <ion-button fill="outline" routerLink="/transactions/new" [queryParams]="{ account: id }">
+            Registrar compra
+          </ion-button>
+        </div>
+      }
+
+      <app-transaction-list [transactions]="recent()" />
+    } @else {
+      <app-empty-state
+        icon="card-outline"
+        heading="Tarjeta no encontrada"
+        message="Puede que la hayas eliminado."
+      />
+    }
+  }
+</ion-content>

@@ -1,0 +1,87 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/dashboard" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ monthTitle() }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Mes anterior" (click)="moveMonth(-1)">
+        <ion-icon slot="icon-only" name="chevron-back-outline" aria-hidden="true" />
+      </ion-button>
+      <ion-button aria-label="Mes siguiente" [disabled]="isCurrentMonth()" (click)="moveMonth(1)">
+        <ion-icon slot="icon-only" name="chevron-forward-outline" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page app-wide">
+  @if (ledger.ready()) {
+    <div class="app-columns">
+      <div>
+        <section class="app-card">
+          <app-flow-summary [flow]="flow()" [currency]="currency()" />
+        </section>
+        @if (otherCurrencies(); as others) {
+          <p class="note">No incluye los movimientos en {{ others }}.</p>
+        }
+
+        <h2>{{ comparisons().title }}</h2>
+        <section class="app-card comparison">
+          @for (row of comparisons().rows; track row.label) {
+            <div>
+              <span class="muted">{{ row.label }}</span>
+              <strong [class.good]="row.isGood" [class.bad]="row.isBad">
+                @if (row.change) {
+                  {{ row.change | money: currency() }} {{ row.direction }}
+                  @if (row.percent !== null) {
+                    <small>({{ row.percent }} %)</small>
+                  }
+                } @else {
+                  Igual
+                }
+              </strong>
+            </div>
+          }
+        </section>
+
+        <h2>Gastos por categoría</h2>
+        <section class="app-card">
+          @if (spending().length) {
+            <app-category-bars [spending]="spending()" [currency]="currency()" />
+          } @else {
+            <span class="muted">Sin gastos este mes.</span>
+          }
+        </section>
+      </div>
+      <div>
+        <h2>Últimos seis meses</h2>
+        <section class="app-card">
+          @if (hasHistory()) {
+            <app-flow-chart [flows]="monthlyFlows()" [currency]="currency()" />
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Mes</th>
+                  <th scope="col">Ingresos</th>
+                  <th scope="col">Gastos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table(); track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ row.income | money: currency() }}</td>
+                    <td>{{ row.expense | money: currency() }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <span class="muted">Aún no hay ingresos ni gastos que comparar.</span>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</ion-content>

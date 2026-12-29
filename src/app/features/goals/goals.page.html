@@ -1,0 +1,60 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Mis metas 2027</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/goals/new" aria-label="Crear meta">
+        <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page app-wide">
+  @if (cards(); as cards) {
+    <ul>
+      @for (goal of cards; track goal.id) {
+        <li class="app-card" [class.inactive]="goal.status !== 'active'">
+          <a [routerLink]="['/goals', goal.id]" routerDirection="forward">
+            <ion-icon [name]="goal.icon" aria-hidden="true" />
+            <span class="text">
+              <span class="heading">
+                <strong>{{ goal.name }}</strong>
+                <strong>{{ goal.percent }}</strong>
+              </span>
+              <span class="muted">{{ goal.description }}</span>
+            </span>
+          </a>
+          @for (indicator of goal.indicators; track indicator.id) {
+            <div class="indicator">
+              <div class="line">
+                <span class="muted">{{ indicator.label }}</span>
+                <span class="value">{{ indicator.value }}</span>
+              </div>
+              <div class="line">
+                <app-progress-bar [label]="indicator.label" [usage]="indicator.usage" />
+                @if (indicator.canIncrement) {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'Sumar uno a ' + indicator.label"
+                    (click)="increment(goal.id, indicator.id)"
+                  >
+                    +1
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <p class="muted">{{ goal.note }}</p>
+        </li>
+      } @empty {
+        <app-empty-state
+          icon="flag-outline"
+          heading="Sin metas"
+          message="Define qué quieres lograr y cómo vas a medirlo."
+        >
+          <ion-button routerLink="/goals/new">Crear meta</ion-button>
+        </app-empty-state>
+      }
+    </ul>
+  }
+</ion-content>

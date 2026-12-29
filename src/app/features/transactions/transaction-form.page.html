@@ -1,0 +1,120 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/transactions" text="" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>{{ title() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  @if (loaded()) {
+    @if (ledger.accounts().length) {
+      <form class="app-form" [formGroup]="form" (ngSubmit)="save()">
+        <ion-segment
+          [value]="value().type"
+          (ionChange)="setType($event.detail.value)"
+          aria-label="Tipo de movimiento"
+        >
+          @for (type of types; track type.value) {
+            <ion-segment-button [value]="type.value">
+              <ion-label>{{ type.label }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+
+        <app-amount-input
+          #amountInput
+          [label]="isCrossCurrency() ? 'Importe enviado' : 'Importe'"
+          formControlName="amount"
+          [currency]="currency()"
+          [usesKeypad]="true"
+          (focused)="activeAmount.set('amount')"
+        />
+
+        @if (value().type === 'transfer') {
+          <app-choice-group
+            label="Desde"
+            formControlName="accountId"
+            [choices]="accountChoices()"
+            (change)="onAccountChange()"
+          />
+          <app-choice-group label="Hacia" formControlName="toAccountId" [choices]="targetChoices()" />
+          @if (payoffAmount(); as debt) {
+            <div class="app-suggestions">
+              <button type="button" (click)="payInFull()">
+                Pagar toda la deuda: {{ debt | money: currency() }}
+              </button>
+            </div>
+          }
+          @if (isCrossCurrency()) {
+            <app-amount-input
+              #toAmountInput
+              label="Importe recibido"
+              formControlName="toAmount"
+              [currency]="targetCurrency()"
+              [usesKeypad]="true"
+              (focused)="activeAmount.set('toAmount')"
+            />
+          }
+        } @else {
+          <app-choice-group
+            label="Cuenta"
+            formControlName="accountId"
+            [choices]="accountChoices()"
+            [singleRow]="true"
+          />
+          <app-choice-group
+            label="Categoría"
+            formControlName="categoryId"
+            [choices]="categoryChoices()"
+          />
+        }
+
+        <label class="app-field">
+          <span>Descripción (opcional)</span>
+          <input
+            type="text"
+            formControlName="description"
+            maxlength="120"
+            autocomplete="off"
+            (focus)="editingText.set(true)"
+            (blur)="editingText.set(false)"
+          />
+        </label>
+        <label class="app-field">
+          <span>Fecha</span>
+          <input type="date" formControlName="date" [max]="today()" />
+        </label>
+
+        @if (id) {
+          <div class="app-secondary-actions">
+            <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove()">
+              Eliminar movimiento
+            </ion-button>
+          </div>
+        }
+      </form>
+    } @else {
+      <app-empty-state
+        icon="wallet-outline"
+        heading="Primero crea una cuenta"
+        message="Cada movimiento entra o sale de una de tus cuentas."
+      >
+        <ion-button routerLink="/accounts/new">Crear cuenta</ion-button>
+      </app-empty-state>
+    }
+  }
+</ion-content>
+
+@if (loaded() && ledger.accounts().length) {
+  <ion-footer class="ion-no-border app-form-footer">
+    @if (submitted() && problem(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    @if (!editingText()) {
+      <app-keypad (pressed)="pressKey($event)" />
+    }
+    <ion-button expand="block" [disabled]="saving()" (click)="save()">Guardar</ion-button>
+  </ion-footer>
+}

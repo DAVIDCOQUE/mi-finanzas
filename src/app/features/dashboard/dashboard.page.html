@@ -1,0 +1,68 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Mi Finanzas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/settings" aria-label="Configuración">
+        <ion-icon slot="icon-only" name="settings-outline" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page app-wide">
+  @if (ledger.ready()) {
+    @if (ledger.accounts().length) {
+      @if (needsBackup()) {
+        <a class="app-card reminder" routerLink="/backup" routerDirection="forward">
+          <ion-icon name="shield-checkmark-outline" aria-hidden="true" />
+          Llevas dos semanas o más sin respaldar tus movimientos.
+        </a>
+      }
+      <div class="app-columns">
+        <div>
+          <app-totals-card />
+
+          <a class="app-card month" routerLink="/reports" routerDirection="forward">
+            <span class="heading">
+              <strong>{{ monthTitle() }}</strong>
+              <ion-icon name="chevron-forward-outline" aria-label="Ver estadísticas" />
+            </span>
+            <app-flow-summary [flow]="flow()" [currency]="currency()" />
+          </a>
+
+          @if (spending().length) {
+            <h2 class="title">En qué gastas</h2>
+            <div class="app-card">
+              <app-category-bars [spending]="spending()" [currency]="currency()" [limit]="5" />
+            </div>
+          }
+
+          <app-budget-summary />
+        </div>
+        <div>
+          <h2 class="title">Cuentas</h2>
+          <app-account-rows [accounts]="activeAccounts()" />
+
+          @if (recent().length) {
+            <h2 class="title">Últimos movimientos</h2>
+            <app-transaction-list [transactions]="recent()" />
+          }
+        </div>
+      </div>
+
+      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+        <ion-fab-button routerLink="/transactions/new" aria-label="Registrar movimiento">
+          <ion-icon name="add-outline" aria-hidden="true" />
+        </ion-fab-button>
+      </ion-fab>
+    } @else {
+      <app-empty-state
+        icon="wallet-outline"
+        heading="Empieza por tus cuentas"
+        message="Crea la primera con el dinero que tienes hoy en ella."
+      >
+        <ion-button routerLink="/accounts/new">Crear cuenta</ion-button>
+      </app-empty-state>
+    }
+  }
+</ion-content>
