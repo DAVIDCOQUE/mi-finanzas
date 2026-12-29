@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, DOCUMENT, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
@@ -13,7 +14,7 @@ import { fromEvent, map } from 'rxjs';
           <ion-tab-button
             [layout]="isDesktop() ? 'icon-start' : 'icon-top'"
             [tab]="tab.path"
-            [href]="'/tabs/' + tab.path"
+            [href]="tab.href"
           >
             <ion-icon [name]="tab.icon" aria-hidden="true" />
             <ion-label>{{ tab.label }}</ion-label>
@@ -69,10 +70,11 @@ export class TabsPage {
     fromEvent<MediaQueryListEvent>(this.desktop, 'change').pipe(map(({ matches }) => matches)),
     { initialValue: this.desktop.matches },
   );
+  private readonly location = inject(Location);
   protected readonly tabs = [
     { path: 'dashboard', label: 'Inicio', icon: 'home-outline' },
     { path: 'transactions', label: 'Movimientos', icon: 'swap-vertical-outline' },
     { path: 'accounts', label: 'Cuentas', icon: 'wallet-outline' },
     { path: 'goals', label: 'Metas', icon: 'flag-outline' },
-  ];
+  ].map((tab) => ({ ...tab, href: this.location.prepareExternalUrl(`/tabs/${tab.path}`) }));
 }

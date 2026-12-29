@@ -34,10 +34,13 @@ Las reglas de cálculo están en [docs/reglas-contables.md](docs/reglas-contable
 
 ## Despliegue
 
-Publicar el contenido de `dist/mi-finanzas/browser` como sitio estático:
+Cada cambio en `main` se prueba y se publica en <https://davidcoque.github.io/mi-finanzas/>
+(`.github/workflows/deploy.yml`).
+
+Para otro servidor, publicar el contenido de `dist/mi-finanzas/browser` como sitio estático:
 
 - **HTTPS obligatorio.** Sin él no hay instalación ni modo sin conexión.
-- **En la raíz de un dominio o subdominio.** Una subcarpeta exige cambiar `base href` y el manifiesto.
+- **En la raíz de un dominio o subdominio.** Para una subcarpeta, compilar con `--base-href /carpeta/`.
 - **Rutas desconocidas** (sin archivo) deben responder `index.html`.
 - **Sin caché** para `index.html`, `ngsw.json` y `ngsw-worker.js`.
 
