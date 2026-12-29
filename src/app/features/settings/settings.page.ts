@@ -40,6 +40,16 @@ import { StorageService } from '../../core/services/storage.service';
       </section>
 
       <nav class="app-card app-rows" aria-label="Opciones">
+        <a class="app-row" routerLink="/ai-import" routerDirection="forward">
+          <ion-icon name="sparkles-outline" aria-hidden="true" />
+          <span class="app-row-text app-row-title">Agregar con IA</span>
+          <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+        </a>
+        <a class="app-row" routerLink="/recurring" routerDirection="forward">
+          <ion-icon name="calendar-outline" aria-hidden="true" />
+          <span class="app-row-text app-row-title">Gastos fijos</span>
+          <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+        </a>
         <a class="app-row" routerLink="/categories" routerDirection="forward">
           <ion-icon name="pricetags-outline" aria-hidden="true" />
           <span class="app-row-text app-row-title">Categorías</span>

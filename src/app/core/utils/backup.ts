@@ -1,14 +1,14 @@
 import { AppError } from '../errors/app-error';
 import {
   Account, Budget, Category, CreditCard, CURRENCIES, CurrencyCode, Entity, Goal, GoalIndicator,
-  Settings, SETTINGS_ID, Transaction,
+  RecurringExpense, Settings, SETTINGS_ID, Transaction,
 } from '../models';
 import { validateGoal } from './goals';
-import { validateBudget, validateCreditCard, validateTransaction } from './rules';
+import { validateBudget, validateCreditCard, validateRecurring, validateTransaction } from './rules';
 
 const BACKUP_APP = 'mi-finanzas';
 /** Aumenta solo si cambia el formato; en ese caso hay que convertir los respaldos anteriores. */
-const BACKUP_VERSION = 1;
+const BACKUP_VERSION = 2;
 
 export interface BackupData {
   accounts: Account[];
@@ -17,6 +17,7 @@ export interface BackupData {
   categories: Category[];
   budgets: Budget[];
   goals: Goal[];
+  recurringExpenses: RecurringExpense[];
   settings: Settings;
 }
 
@@ -104,6 +105,7 @@ function toReader(value: unknown, name: string): RecordReader {
     : fail(name);
 }
 
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[];
 
 function readAccount(reader: RecordReader): Account {
@@ -138,7 +140,24 @@ function readTransaction(reader: RecordReader): Transaction {
   const type = reader.oneOf('type', ['income', 'expense', 'transfer']);
   return type === 'transfer'
     ? { ...base, type, toAccountId: reader.text('toAccountId'), toAmount: reader.integer('toAmount') }
-    : { ...base, type, categoryId: reader.text('categoryId') };
+    : { ...base, type, categoryId: reader.text('categoryId'), ...readPaidRecurring(reader, type) };
+}
+
+function readPaidRecurring(reader: RecordReader, type: 'income' | 'expense') {
+  const recurringId = type === 'expense' ? reader.optionalText('recurringId') : null;
+  return recurringId ? { recurringId, recurringMonth: reader.matching('recurringMonth', MONTH) } : {};
+}
+
+function readRecurring(reader: RecordReader): RecurringExpense {
+  return {
+    ...reader.entity(),
+    name: reader.text('name'),
+    amount: reader.integer('amount'),
+    categoryId: reader.text('categoryId'),
+    accountId: reader.text('accountId'),
+    dueDay: reader.integer('dueDay'),
+    isActive: reader.flag('isActive'),
+  };
 }
 
 function readCategory(reader: RecordReader): Category {
@@ -156,7 +175,7 @@ function readBudget(reader: RecordReader): Budget {
   return {
     ...reader.entity(),
     categoryId: reader.text('categoryId'),
-    month: reader.matching('month', /^\d{4}-(0[1-9]|1[0-2])$/),
+    month: reader.matching('month', MONTH),
     amount: reader.integer('amount'),
   };
 }
@@ -203,8 +222,8 @@ function checkUnique(values: readonly string[], name: string): void {
 
 /** Comprueba referencias y reglas contables entre los registros. */
 function checkConsistency(data: BackupData): void {
-  const { accounts, creditCards, transactions, categories, budgets, goals } = data;
-  for (const list of [accounts, creditCards, transactions, categories, budgets, goals]) {
+  const { accounts, creditCards, transactions, categories, budgets, goals, recurringExpenses } = data;
+  for (const list of [accounts, creditCards, transactions, categories, budgets, goals, recurringExpenses]) {
     checkUnique(list.map(({ id }) => id), 'identificadores');
   }
   checkUnique(creditCards.map(({ accountId }) => accountId), 'datos de tarjeta');
@@ -225,6 +244,9 @@ function checkConsistency(data: BackupData): void {
   // Los duplicados ya se comprobaron para toda la lista.
   budgets.forEach((item, index) => report('presupuesto', index, validateBudget(item, [], categories)));
   goals.forEach((item, index) => report('meta', index, validateGoal(item)));
+  recurringExpenses.forEach((item, index) =>
+    report('gasto fijo', index, validateRecurring(item, { accounts, categories, recurring: [] })),
+  );
 }
 
 /** Interpreta y valida un respaldo completo. Lanza `AppError` ante cualquier problema. */
@@ -239,7 +261,7 @@ export function parseBackup(text: string): Backup {
   if (header?.app !== BACKUP_APP) {
     throw new AppError('El archivo no es un respaldo de Mi Finanzas.');
   }
-  if (header.version !== BACKUP_VERSION) {
+  if (header.version !== 1 && header.version !== BACKUP_VERSION) {
     throw new AppError('El respaldo es de otra versión de la app. Actualízala e inténtalo de nuevo.');
   }
   const root = toReader(content, 'encabezado');
@@ -251,6 +273,9 @@ export function parseBackup(text: string): Backup {
     categories: reader.list('categories', 'categoría', readCategory),
     budgets: reader.list('budgets', 'presupuesto', readBudget),
     goals: reader.list('goals', 'meta', readGoal),
+    // La versión 1 es anterior a los gastos fijos.
+    recurringExpenses:
+      header.version === 1 ? [] : reader.list('recurringExpenses', 'gasto fijo', readRecurring),
     settings: readSettings(reader.child('settings')),
   };
   checkConsistency(data);

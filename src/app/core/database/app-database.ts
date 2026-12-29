@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
-import { Account, Budget, Category, CreditCard, Goal, Settings, Transaction } from '../models';
+import {
+  Account, Budget, Category, CreditCard, Goal, RecurringExpense, Settings, Transaction,
+} from '../models';
 import { buildDefaultCategories, buildDefaultGoals, buildDefaultSettings } from './seed-data';
 
 export const DATABASE_NAME = 'mi-finanzas';
@@ -17,6 +19,7 @@ export class AppDatabase extends Dexie {
   readonly categories!: Table<Category, string>;
   readonly budgets!: Table<Budget, string>;
   readonly goals!: Table<Goal, string>;
+  readonly recurringExpenses!: Table<RecurringExpense, string>;
   readonly settings!: Table<Settings, string>;
 
   constructor() {
@@ -31,6 +34,8 @@ export class AppDatabase extends Dexie {
       goals: 'id, sortOrder',
       settings: 'id',
     });
+
+    this.version(2).stores({ recurringExpenses: 'id' });
 
     // Se ejecuta una sola vez, al crear la base. No incluye cuentas ni movimientos ficticios.
     this.on('populate', () => this.addDefaults());

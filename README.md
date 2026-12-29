@@ -52,6 +52,15 @@ IndexedDB depende del dominio: cambiarlo equivale a empezar con una base vacía.
 Sirve para revisar pantallas y rapidez. Sin HTTPS no se instala ni funciona sin conexión, y esos
 datos no pasan solos a la versión publicada: hay que llevarlos con un respaldo JSON.
 
+## Agregar con IA
+
+La pantalla «Agregar con IA» copia unas instrucciones para pegarlas en ChatGPT, Claude u otro asistente.
+Este responde con un bloque JSON que se pega en la app, se revisa y se confirma. La app no se conecta con
+ninguna IA: el intercambio es siempre copiar y pegar.
+
+- `core/utils/ai-prompt.ts`: instrucciones y estado actual. Solo lleva importes si el usuario lo marca.
+- `core/utils/ai-import.ts`: valida el bloque y calcula los cambios. Si hay un problema no se guarda nada.
+
 ## Respaldos
 
 En Ajustes → Respaldo y datos:

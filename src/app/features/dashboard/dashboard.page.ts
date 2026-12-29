@@ -16,6 +16,7 @@ import { BudgetSummary } from '../../shared/components/budget-summary';
 import { CategoryBars } from '../../shared/components/category-bars';
 import { EmptyState } from '../../shared/components/empty-state';
 import { FlowSummary } from '../../shared/components/flow-summary';
+import { RecurringSummary } from '../../shared/components/recurring-summary';
 import { TotalsCard } from '../../shared/components/totals-card';
 import { TransactionList } from '../../shared/components/transaction-list';
 
@@ -26,7 +27,7 @@ const RECENT_COUNT = 5;
   imports: [
     AccountRows, BudgetSummary, CategoryBars, EmptyState, FlowSummary, IonButton, IonButtons,
     IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonRouterLink, IonRouterLinkWithHref,
-    IonTitle, IonToolbar, RouterLink, TotalsCard, TransactionList,
+    IonTitle, IonToolbar, RecurringSummary, RouterLink, TotalsCard, TransactionList,
   ],
   templateUrl: './dashboard.page.html',
   styles: `

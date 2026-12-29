@@ -5,5 +5,6 @@ export * from './credit-card.model';
 export * from './currency.model';
 export * from './entity.model';
 export * from './goal.model';
+export * from './recurring-expense.model';
 export * from './settings.model';
 export * from './transaction.model';

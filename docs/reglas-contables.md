@@ -56,6 +56,21 @@ El pago de tarjeta es una transferencia hacia una cuenta `credit`, por lo que la
 - La semana va de lunes a domingo.
 - Al filtrar por una cuenta se incluyen las transferencias que recibe, sin sumarlas como ingreso.
 
+## Gastos fijos
+
+- Se repiten cada mes y no mueven dinero hasta marcarlos como pagados.
+- «Ya pagué» registra un gasto con fecha de hoy, el importe habitual y su cuenta. Ese movimiento guarda el
+  gasto fijo y el mes que paga: eliminarlo deja el mes otra vez como pendiente.
+- El mes en que se crea no se reclama si su día de pago ya había pasado.
+- Los atrasados del mes anterior siguen visibles hasta pagarlos.
+- Una cuenta o categoría con gastos fijos no se puede eliminar.
+
+## Datos creados con IA
+
+- El saldo o la deuda que se indica es el actual, con los movimientos del mismo bloque ya incluidos.
+  Se consigue ajustando el saldo inicial, sin crear movimientos ficticios.
+- Todo se guarda en una sola operación, o no se guarda nada.
+
 ## Metas
 
 - El avance se registra a mano; no se calcula a partir de cuentas ni movimientos.

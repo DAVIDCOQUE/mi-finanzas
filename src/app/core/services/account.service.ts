@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { AppDatabase } from '../database/app-database';
 import { AccountRepository } from '../database/repositories/account.repository';
 import { CreditCardRepository } from '../database/repositories/credit-card.repository';
+import { RecurringExpenseRepository } from '../database/repositories/recurring-expense.repository';
 import { TransactionRepository } from '../database/repositories/transaction.repository';
 import { AppError } from '../errors/app-error';
 import { Account, CreditCard, EntityData } from '../models';
@@ -13,6 +14,7 @@ export class AccountService {
   private readonly accounts = inject(AccountRepository);
   private readonly transactions = inject(TransactionRepository);
   private readonly creditCards = inject(CreditCardRepository);
+  private readonly recurring = inject(RecurringExpenseRepository);
 
   /**
    * Crea la cuenta, o la reemplaza si se indica `id`.
@@ -41,10 +43,13 @@ export class AccountService {
 
   /** Solo se eliminan cuentas sin movimientos; las demás se desactivan para conservar el historial. */
   remove(id: string): Promise<void> {
-    const { accounts, transactions, creditCards } = this.db;
-    return this.db.transaction('rw', accounts, transactions, creditCards, async () => {
+    const { accounts, transactions, creditCards, recurringExpenses } = this.db;
+    return this.db.transaction('rw', accounts, transactions, creditCards, recurringExpenses, async () => {
       if ((await this.transactions.countByAccount(id)) > 0) {
         throw new AppError('La cuenta tiene movimientos. Desactívala para conservar el historial.');
+      }
+      if ((await this.recurring.countBy('accountId', id)) > 0) {
+        throw new AppError('La cuenta tiene gastos fijos. Cámbiales la cuenta antes de eliminarla.');
       }
       const card = await this.creditCards.findByAccount(id);
       if (card) {

@@ -2,6 +2,9 @@
   <ion-toolbar>
     <ion-title>Mi Finanzas</ion-title>
     <ion-buttons slot="end">
+      <ion-button routerLink="/ai-import" aria-label="Agregar con IA">
+        <ion-icon slot="icon-only" name="sparkles-outline" aria-hidden="true" />
+      </ion-button>
       <ion-button routerLink="/settings" aria-label="Configuración">
         <ion-icon slot="icon-only" name="settings-outline" aria-hidden="true" />
       </ion-button>
@@ -29,6 +32,8 @@
             </span>
             <app-flow-summary [flow]="flow()" [currency]="currency()" />
           </a>
+
+          <app-recurring-summary />
 
           @if (spending().length) {
             <h2 class="title">En qué gastas</h2>
@@ -62,6 +67,7 @@
         message="Crea la primera con el dinero que tienes hoy en ella."
       >
         <ion-button routerLink="/accounts/new">Crear cuenta</ion-button>
+        <ion-button fill="outline" routerLink="/ai-import">Hacerlo con IA</ion-button>
       </app-empty-state>
     }
   }

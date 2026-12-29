@@ -1,10 +1,10 @@
 import { addIcons } from 'ionicons';
 import {
   addOutline, airplaneOutline, backspaceOutline, cardOutline, chevronBackOutline, barbellOutline, bagHandleOutline, bicycleOutline, briefcaseOutline, busOutline,
-  cafeOutline, carOutline, cartOutline, cashOutline, chevronForwardOutline, createOutline, ellipsisHorizontalOutline,
+  cafeOutline, calendarOutline, carOutline, cartOutline, cashOutline, checkmarkCircleOutline, chevronForwardOutline, createOutline, ellipsisHorizontalOutline,
   flagOutline, gameControllerOutline, giftOutline, homeOutline, laptopOutline, languageOutline,
   medkitOutline, moonOutline, pawOutline, phonePortraitOutline, pieChartOutline, pricetagsOutline, receiptOutline, restaurantOutline,
-  schoolOutline, settingsOutline, shieldCheckmarkOutline, shirtOutline, swapHorizontalOutline, swapVerticalOutline,
+  schoolOutline, settingsOutline, shieldCheckmarkOutline, shirtOutline, sparklesOutline, swapHorizontalOutline, swapVerticalOutline,
   trendingUpOutline, walletOutline, warningOutline, wifiOutline,
 } from 'ionicons/icons';
 
@@ -45,7 +45,9 @@ export function registerIcons(): void {
     ...CATEGORY_ICON_DATA,
     'add-outline': addOutline,
     'backspace-outline': backspaceOutline,
+    'calendar-outline': calendarOutline,
     'card-outline': cardOutline,
+    'checkmark-circle-outline': checkmarkCircleOutline,
     'chevron-back-outline': chevronBackOutline,
     'chevron-forward-outline': chevronForwardOutline,
     'create-outline': createOutline,
@@ -55,6 +57,7 @@ export function registerIcons(): void {
     'pricetags-outline': pricetagsOutline,
     'settings-outline': settingsOutline,
     'shield-checkmark-outline': shieldCheckmarkOutline,
+    'sparkles-outline': sparklesOutline,
     'swap-horizontal-outline': swapHorizontalOutline,
     'swap-vertical-outline': swapVerticalOutline,
     'wallet-outline': walletOutline,

@@ -22,6 +22,7 @@ export class BackupService {
         categories: await this.db.categories.toArray(),
         budgets: await this.db.budgets.toArray(),
         goals: await this.db.goals.toArray(),
+        recurringExpenses: await this.db.recurringExpenses.toArray(),
         settings: { ...(settings ?? this.settings.current()), lastBackupAt: exportedAt },
       };
     });
@@ -43,7 +44,8 @@ export class BackupService {
 
   /** Sustituye toda la base por un respaldo ya validado. Si algo falla, no cambia nada. */
   async restore(data: BackupData): Promise<void> {
-    const { accounts, creditCards, transactions, categories, budgets, goals, settings } = this.db;
+    const { accounts, creditCards, transactions, categories, budgets, goals, recurringExpenses, settings } =
+      this.db;
     await this.db.transaction('rw', this.db.tables, async () => {
       await this.clearTables();
       await accounts.bulkAdd(data.accounts);
@@ -52,6 +54,7 @@ export class BackupService {
       await categories.bulkAdd(data.categories);
       await budgets.bulkAdd(data.budgets);
       await goals.bulkAdd(data.goals);
+      await recurringExpenses.bulkAdd(data.recurringExpenses);
       await settings.add(data.settings);
     });
     await this.settings.load();

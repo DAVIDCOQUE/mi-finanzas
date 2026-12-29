@@ -20,6 +20,9 @@ export interface IncomeTransaction extends TransactionBase {
 export interface ExpenseTransaction extends TransactionBase {
   type: 'expense';
   categoryId: string;
+  /** Gasto fijo que paga, junto con el mes `YYYY-MM` al que corresponde. */
+  recurringId?: string;
+  recurringMonth?: string;
 }
 
 /** Incluye el pago de tarjeta: una transferencia cuyo destino es una cuenta `credit`. */

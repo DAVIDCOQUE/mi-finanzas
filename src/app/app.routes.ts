@@ -89,6 +89,26 @@ export const routes: Routes = [
     loadComponent: () => import('./features/budgets/budget-form.page').then((m) => m.BudgetFormPage),
   },
   {
+    path: 'recurring',
+    title: 'Gastos fijos · Mi Finanzas',
+    loadComponent: () => import('./features/recurring/recurring.page').then((m) => m.RecurringPage),
+  },
+  {
+    path: 'recurring/new',
+    title: 'Nuevo gasto fijo · Mi Finanzas',
+    loadComponent: () => import('./features/recurring/recurring-form.page').then((m) => m.RecurringFormPage),
+  },
+  {
+    path: 'recurring/:id',
+    title: 'Editar gasto fijo · Mi Finanzas',
+    loadComponent: () => import('./features/recurring/recurring-form.page').then((m) => m.RecurringFormPage),
+  },
+  {
+    path: 'ai-import',
+    title: 'Agregar con IA · Mi Finanzas',
+    loadComponent: () => import('./features/ai-import/ai-import.page').then((m) => m.AiImportPage),
+  },
+  {
     path: 'reports',
     title: 'Estadísticas · Mi Finanzas',
     loadComponent: () => import('./features/reports/reports.page').then((m) => m.ReportsPage),

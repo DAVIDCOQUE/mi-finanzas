@@ -142,7 +142,13 @@ export class TransactionFormPage implements ViewDidEnter {
       date: value.date,
     };
     if (value.type !== 'transfer') {
-      return { ...base, type: value.type, categoryId: value.categoryId };
+      const original = this.original();
+      // Al corregir el pago de un gasto fijo, el mes sigue figurando como pagado.
+      const paid =
+        value.type === 'expense' && original?.type === 'expense' && original.recurringId
+          ? { recurringId: original.recurringId, recurringMonth: original.recurringMonth }
+          : {};
+      return { ...base, type: value.type, categoryId: value.categoryId, ...paid };
     }
     const toAmount = this.isCrossCurrency()
       ? (parseAmount(value.toAmount, this.targetCurrency()) ?? 0)

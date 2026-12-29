@@ -4,6 +4,7 @@ import { AccountRepository } from '../database/repositories/account.repository';
 import { BudgetRepository } from '../database/repositories/budget.repository';
 import { CategoryRepository } from '../database/repositories/category.repository';
 import { CreditCardRepository } from '../database/repositories/credit-card.repository';
+import { RecurringExpenseRepository } from '../database/repositories/recurring-expense.repository';
 import { TransactionRepository } from '../database/repositories/transaction.repository';
 import { computeBalances, computeTotals } from '../utils/balances';
 
@@ -15,12 +16,14 @@ export class LedgerService {
   private readonly transactionRepository = inject(TransactionRepository);
   private readonly creditCardRepository = inject(CreditCardRepository);
   private readonly budgetRepository = inject(BudgetRepository);
+  private readonly recurringRepository = inject(RecurringExpenseRepository);
 
   private readonly loadedAccounts = liveSignal(() => this.accountRepository.findAll());
   private readonly loadedCategories = liveSignal(() => this.categoryRepository.findAll());
   private readonly loadedTransactions = liveSignal(() => this.transactionRepository.findAll());
   private readonly loadedCreditCards = liveSignal(() => this.creditCardRepository.findAll());
   private readonly loadedBudgets = liveSignal(() => this.budgetRepository.findAll());
+  private readonly loadedRecurring = liveSignal(() => this.recurringRepository.findAll());
 
   readonly ready = computed(() =>
     [
@@ -29,6 +32,7 @@ export class LedgerService {
       this.loadedTransactions(),
       this.loadedCreditCards(),
       this.loadedBudgets(),
+      this.loadedRecurring(),
     ].every((loaded) => loaded !== undefined),
   );
   readonly accounts = computed(() =>
@@ -36,6 +40,7 @@ export class LedgerService {
   );
   readonly categories = computed(() => this.loadedCategories() ?? []);
   readonly budgets = computed(() => this.loadedBudgets() ?? []);
+  readonly recurring = computed(() => this.loadedRecurring() ?? []);
   readonly creditCardsByAccount = computed(
     () => new Map((this.loadedCreditCards() ?? []).map((card) => [card.accountId, card])),
   );

@@ -64,15 +64,17 @@ export function formatDay(isoDate: string, today: string): string {
   return capitalize(format.format(toLocalDate(isoDate)));
 }
 
+/** Fecha del día indicado en un mes `YYYY-MM`. En meses cortos aplica el último día. */
+export function getMonthDay(monthKey: string, day: number): string {
+  const [year, month] = monthKey.split('-').map(Number);
+  const lastDay = new Date(year, month, 0).getDate();
+  return toIsoDate(new Date(year, month - 1, Math.min(day, lastDay)));
+}
+
 /** Próxima fecha, hoy incluido, que cae en el día indicado. En meses cortos aplica el último día. */
 export function nextMonthDay(day: number, today: string): string {
-  const inMonth = (monthKey: string) => {
-    const [year, month] = monthKey.split('-').map(Number);
-    const lastDay = new Date(year, month, 0).getDate();
-    return toIsoDate(new Date(year, month - 1, Math.min(day, lastDay)));
-  };
-  const current = inMonth(toMonthKey(today));
-  return current >= today ? current : inMonth(addMonths(toMonthKey(today), 1));
+  const current = getMonthDay(toMonthKey(today), day);
+  return current >= today ? current : getMonthDay(addMonths(toMonthKey(today), 1), day);
 }
 
 export function daysBetween(from: string, to: string): number {

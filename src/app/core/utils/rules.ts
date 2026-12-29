@@ -1,4 +1,6 @@
-import { Account, Budget, Category, CreditCard, EntityData, Transaction } from '../models';
+import {
+  Account, Budget, Category, CreditCard, EntityData, RecurringExpense, Transaction,
+} from '../models';
 import { isIsoDate } from './date';
 
 /*
@@ -144,4 +146,34 @@ export function validateBudget(
       id !== currentId && categoryId === data.categoryId && month === data.month,
   );
   return isRepeated ? 'Esa categoría ya tiene presupuesto este mes.' : null;
+}
+
+export interface RecurringContext {
+  accounts: readonly Account[];
+  categories: readonly Category[];
+  recurring: readonly RecurringExpense[];
+}
+
+export function validateRecurring(
+  data: EntityData<RecurringExpense>,
+  { accounts, categories, recurring }: RecurringContext,
+  currentId?: string,
+): string | null {
+  const name = data.name.trim().toLocaleLowerCase('es');
+  if (!name) {
+    return 'Escribe un nombre.';
+  }
+  if (recurring.some((other) => other.id !== currentId && other.name.toLocaleLowerCase('es') === name)) {
+    return 'Ya existe un gasto fijo con ese nombre.';
+  }
+  if (!isPositiveAmount(data.amount)) {
+    return 'Escribe un importe mayor que cero.';
+  }
+  if (!accounts.some(({ id }) => id === data.accountId)) {
+    return 'Elige una cuenta.';
+  }
+  if (!categories.some(({ id, kind }) => id === data.categoryId && kind === 'expense')) {
+    return 'Elige una categoría.';
+  }
+  return isMonthDay(data.dueDay) ? null : 'El día de pago debe estar entre 1 y 31.';
 }

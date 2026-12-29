@@ -6,6 +6,7 @@ import { AccountService } from './account.service';
 import { BackupService } from './backup.service';
 import { BudgetService } from './budget.service';
 import { GoalService } from './goal.service';
+import { RecurringExpenseService } from './recurring-expense.service';
 import { SettingsService } from './settings.service';
 import { TransactionService } from './transaction.service';
 
@@ -39,6 +40,11 @@ describe('respaldos', () => {
       ...common, type: 'transfer', amount: 300, toAmount: 300, toAccountId: card.id, description: '',
     });
     await TestBed.inject(BudgetService).save({ categoryId, month: '2026-01', amount: 5000 });
+    const recurring = TestBed.inject(RecurringExpenseService);
+    const rent = await recurring.save({
+      name: 'Arriendo', amount: 700, categoryId, accountId: bank.id, dueDay: 5, isActive: true,
+    });
+    await recurring.pay(rent.id, '2026-01');
   });
 
   afterEach(async () => {
@@ -70,7 +76,7 @@ describe('respaldos', () => {
 
   it.each<[string, (content: any) => void, string]>([
     ['de otra app', (c) => (c.app = 'otra'), 'no es un respaldo'],
-    ['de otra versión', (c) => (c.version = 2), 'otra versión'],
+    ['de otra versión', (c) => (c.version = 3), 'otra versión'],
     ['sin una tabla', (c) => delete c.data.goals, 'goals'],
     ['con importe decimal', (c) => (c.data.transactions[0].amount = 1.5), 'amount'],
     ['con importe negativo', (c) => (c.data.transactions[0].amount = -1), 'mayor que cero'],
@@ -90,6 +96,13 @@ describe('respaldos', () => {
 
   it.each(['', 'null', '[]', '{}', 'hola', '5'])('rechaza el archivo "%s"', (text) => {
     expect(() => parseBackup(text)).toThrow('no es un respaldo');
+  });
+
+  it('acepta respaldos anteriores a los gastos fijos', async () => {
+    const content = JSON.parse(await backup.exportJson());
+    content.version = 1;
+    delete content.data.recurringExpenses;
+    expect(parseBackup(JSON.stringify(content)).data.recurringExpenses).toEqual([]);
   });
 
   it('descarta campos desconocidos', async () => {
