@@ -390,7 +390,7 @@ class Planner {
       return;
     }
     const data: EntityData<Category> = {
-      name, kind, icon: 'ellipsis-horizontal-outline', color: '#718096', isActive: true,
+      name, kind, icon: 'ellipsis-horizontal-outline', color: '#64748b', isActive: true,
     };
     check(validateCategory(data, this.data.categories, null));
     this.put(this.data.categories, data);

@@ -45,6 +45,9 @@ describe('respaldos', () => {
       name: 'Arriendo', amount: 700, categoryId, accountId: bank.id, dueDay: 5, isActive: true,
     });
     await recurring.pay(rent.id, '2026-01');
+    const [goal] = await db.goals.toArray();
+    await db.goals.update(goal.id, { color: '#e5303f' });
+    await db.settings.toCollection().modify({ accent: 'purple' });
   });
 
   afterEach(async () => {
@@ -142,7 +145,7 @@ describe('respaldos', () => {
       indicators: [{ id: 'i', label: 'Libros', kind: 'count', current: 0, target: 12 }],
     });
     expect(created).toMatchObject({ name: 'Leer', sortOrder: 3 });
-    await goals.increment(created.id, 'i');
+    await goals.advance(created.id, 'i', 1);
     expect((await db.goals.get(created.id))?.indicators[0].current).toBe(1);
     expect((await goals.save({ ...first, name: 'Otro nombre' }, first.id)).sortOrder).toBe(0);
   });

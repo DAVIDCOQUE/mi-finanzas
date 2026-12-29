@@ -3,7 +3,7 @@ import { AppDatabase } from '../database/app-database';
 import { GoalRepository } from '../database/repositories/goal.repository';
 import { AppError } from '../errors/app-error';
 import { EntityData, Goal } from '../models';
-import { validateGoal } from '../utils/goals';
+import { advanceIndicator, validateGoal } from '../utils/goals';
 
 @Injectable({ providedIn: 'root' })
 export class GoalService {
@@ -32,16 +32,20 @@ export class GoalService {
     });
   }
 
-  /** Suma uno a un indicador de cantidad. */
-  increment(id: string, indicatorId: string): Promise<void> {
+  /** Suma `delta` al avance de un indicador, o lo resta si es negativo. */
+  advance(id: string, indicatorId: string, delta: number): Promise<void> {
     return this.db.transaction('rw', this.db.goals, async () => {
       const goal = await this.goals.findById(id);
       if (!goal) {
         throw new AppError('La meta ya no existe.');
       }
       const indicators = goal.indicators.map((item) =>
-        item.id === indicatorId ? { ...item, current: item.current + 1 } : item,
+        item.id === indicatorId ? advanceIndicator(item, delta) : item,
       );
+      const problem = validateGoal({ ...goal, indicators });
+      if (problem) {
+        throw new AppError(problem);
+      }
       await this.goals.replace(id, { ...goal, indicators });
     });
   }

@@ -3,6 +3,7 @@ import Dexie, { Table } from 'dexie';
 import {
   Account, Budget, Category, CreditCard, Goal, RecurringExpense, Settings, Transaction,
 } from '../models';
+import { toVividColor } from '../utils/colors';
 import { buildDefaultCategories, buildDefaultGoals, buildDefaultSettings } from './seed-data';
 
 export const DATABASE_NAME = 'mi-finanzas';
@@ -36,6 +37,18 @@ export class AppDatabase extends Dexie {
     });
 
     this.version(2).stores({ recurringExpenses: 'id' });
+
+    // Pasa a la paleta viva los colores ya guardados.
+    this.version(3).stores({}).upgrade(async (tx) => {
+      await tx.table<Category>('categories').toCollection().modify((item) => {
+        item.color = toVividColor(item.color);
+      });
+      await tx.table<Goal>('goals').toCollection().modify((item) => {
+        if (item.color) {
+          item.color = toVividColor(item.color);
+        }
+      });
+    });
 
     // Se ejecuta una sola vez, al crear la base. No incluye cuentas ni movimientos ficticios.
     this.on('populate', () => this.addDefaults());

@@ -18,6 +18,8 @@
         <span>Descripción (opcional)</span>
         <input type="text" formControlName="description" maxlength="160" autocomplete="off" />
       </label>
+      <app-choice-group label="Icono" formControlName="icon" [choices]="iconChoices" [compact]="true" />
+      <app-choice-group label="Color" formControlName="color" [choices]="colorChoices" [compact]="true" />
       <label class="app-field">
         <span>Fecha límite</span>
         <input type="date" formControlName="deadline" />

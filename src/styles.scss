@@ -1,3 +1,5 @@
+@use 'sass:color';
+@use 'sass:list';
 @import url('@ionic/angular/css/core.css');
 @import url('@ionic/angular/css/normalize.css');
 @import url('@ionic/angular/css/structure.css');
@@ -6,43 +8,44 @@
 
 :root {
   --app-surface: #ffffff;
-  --app-border: #e1e6df;
-  --app-muted: #5d6860;
-  --app-income: #1b7a48;
-  --app-expense: #c0352b;
-  --app-notice: #b7791f;
+  --app-border: #d8e7de;
+  --app-muted: #546459;
+  --app-income: #008046;
+  --app-expense: #d42027;
+  --app-notice: #c98500;
+  --app-notice-text: #966300;
   // Pareja validada para daltonismo; los tonos de texto se confunden en una gráfica.
-  --app-chart-income: #12683b;
-  --app-chart-expense: #e8695e;
-  --app-warning: #c2570c;
+  --app-chart-income: #00643a;
+  --app-chart-expense: #f75f52;
+  --app-warning: #c24700;
   --app-radius: 18px;
   --app-column: 640px;
 
-  --ion-background-color: #f4f6f3;
-  --ion-background-color-rgb: 244, 246, 243;
-  --ion-text-color: #17201a;
-  --ion-text-color-rgb: 23, 32, 26;
-  --ion-toolbar-background: #f4f6f3;
+  --ion-background-color: #f1f8f4;
+  --ion-background-color-rgb: 241, 248, 244;
+  --ion-text-color: #0f1f16;
+  --ion-text-color-rgb: 15, 31, 22;
+  --ion-toolbar-background: #f1f8f4;
   --ion-tab-bar-background: #ffffff;
-  --ion-tab-bar-color: #5d6860;
-  --ion-tab-bar-color-selected: #1b7a48;
+  --ion-tab-bar-color: #546459;
+  --ion-tab-bar-color-selected: #008046;
 
-  --ion-color-primary: #1b7a48;
-  --ion-color-primary-rgb: 27, 122, 72;
+  --ion-color-primary: #008046;
+  --ion-color-primary-rgb: 0, 128, 70;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #186b3f;
-  --ion-color-primary-tint: #32875a;
+  --ion-color-primary-shade: #00713e;
+  --ion-color-primary-tint: #1a8d59;
 
-  --ion-color-success: #1b7a48;
+  --ion-color-success: #008046;
   --ion-color-success-contrast: #ffffff;
 
-  --ion-color-danger: #c0352b;
-  --ion-color-danger-rgb: 192, 53, 43;
+  --ion-color-danger: #d42027;
+  --ion-color-danger-rgb: 212, 32, 39;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #a92f26;
-  --ion-color-danger-tint: #c64940;
+  --ion-color-danger-shade: #bb1c22;
+  --ion-color-danger-tint: #d8363d;
 }
 
 // Se repite .md/.ios para igualar la especificidad de la paleta oscura de Ionic.
@@ -51,31 +54,104 @@
 .ion-palette-dark.ios {
   color-scheme: dark;
 
-  --app-surface: #1b211d;
-  --app-border: #2c352f;
-  --app-muted: #a0aca3;
-  --app-income: #58c98a;
-  --app-expense: #ff8176;
-  --app-notice: #e5b454;
-  --app-chart-income: #4ab57a;
-  --app-chart-expense: #c73a30;
-  --app-warning: #ff9d5c;
+  --app-surface: #16201a;
+  --app-border: #26362c;
+  --app-muted: #a0b0a6;
+  --app-income: #2fe08c;
+  --app-expense: #ff7a75;
+  --app-notice: #ffc93d;
+  --app-notice-text: #ffc93d;
+  --app-chart-income: #1fb870;
+  --app-chart-expense: #d6322b;
+  --app-warning: #ffa04d;
 
-  --ion-background-color: #111512;
-  --ion-background-color-rgb: 17, 21, 18;
+  --ion-background-color: #0c1310;
+  --ion-background-color-rgb: 12, 19, 16;
   --ion-text-color: #edf2ee;
   --ion-text-color-rgb: 237, 242, 238;
-  --ion-toolbar-background: #111512;
-  --ion-tab-bar-background: #1b211d;
-  --ion-tab-bar-color: #a0aca3;
-  --ion-tab-bar-color-selected: #58c98a;
+  --ion-toolbar-background: #0c1310;
+  --ion-tab-bar-background: #16201a;
+  --ion-tab-bar-color: #a0b0a6;
+  --ion-tab-bar-color-selected: #2fe08c;
 
-  --ion-color-primary: #58c98a;
-  --ion-color-primary-rgb: 88, 201, 138;
-  --ion-color-primary-contrast: #0b1a11;
-  --ion-color-primary-contrast-rgb: 11, 26, 17;
-  --ion-color-primary-shade: #4db179;
-  --ion-color-primary-tint: #69ce96;
+  --ion-color-primary: #2fe08c;
+  --ion-color-primary-rgb: 47, 224, 140;
+  --ion-color-primary-contrast: #06180e;
+  --ion-color-primary-contrast-rgb: 6, 24, 14;
+  --ion-color-primary-shade: #29c57b;
+  --ion-color-primary-tint: #44e398;
+}
+
+// Colores de la app distintos del verde: [tema claro, tema oscuro].
+$accents: (
+  'turquoise': (#00778a, #3fd5e8),
+  'blue': (#1d5fe0, #7fb0ff),
+  'purple': (#7c3aed, #b99aff),
+  'pink': (#c81e78, #ff8cc6),
+  'red': (#cf1f2b, #ff8080),
+  'orange': (#b84a00, #ffa25c),
+  'black': (#1a1a1a, #f2f2f2),
+);
+
+@function rgb-list($color) {
+  @return color.channel($color, 'red', $space: rgb), color.channel($color, 'green', $space: rgb),
+    color.channel($color, 'blue', $space: rgb);
+}
+
+@mixin accent($accent, $contrast, $background, $surface, $border, $text, $muted) {
+  --app-surface: #{$surface};
+  --app-border: #{$border};
+  --app-muted: #{$muted};
+
+  --ion-background-color: #{$background};
+  --ion-background-color-rgb: #{rgb-list($background)};
+  --ion-text-color: #{$text};
+  --ion-text-color-rgb: #{rgb-list($text)};
+  --ion-toolbar-background: #{$background};
+  --ion-tab-bar-background: #{$surface};
+  --ion-tab-bar-color: #{$muted};
+  --ion-tab-bar-color-selected: #{$accent};
+
+  --ion-color-primary: #{$accent};
+  --ion-color-primary-rgb: #{rgb-list($accent)};
+  --ion-color-primary-contrast: #{$contrast};
+  --ion-color-primary-contrast-rgb: #{rgb-list($contrast)};
+  --ion-color-primary-shade: #{color.mix(#000, $accent, 12%)};
+  --ion-color-primary-tint: #{color.mix(#fff, $accent, 10%)};
+}
+
+@each $name, $tones in $accents {
+  $light: list.nth($tones, 1);
+  $dark: list.nth($tones, 2);
+
+  :root[data-accent='#{$name}']:not(.ion-palette-dark) {
+    @include accent(
+      $light,
+      $contrast: #fff,
+      $background: color.mix($light, #fff, 5%),
+      $surface: #fff,
+      $border: color.mix($light, #e4e7e6, 9%),
+      $text: color.mix($light, #141414, 8%),
+      $muted: color.mix($light, #5c605e, 10%)
+    );
+  }
+
+  :root[data-accent='#{$name}'].ion-palette-dark {
+    @include accent(
+      $dark,
+      $contrast: color.mix($dark, #000, 9%),
+      $background: color.mix($dark, #0a0a0a, 3%),
+      $surface: color.mix($dark, #151515, 5%),
+      $border: color.mix($dark, #262626, 9%),
+      $text: #f0f0f0,
+      $muted: color.mix($dark, #a6a6a6, 10%)
+    );
+  }
+}
+
+// En rojo, el saldo disponible parecería una deuda.
+:root[data-accent='red'] {
+  --app-balance: var(--ion-text-color);
 }
 
 html:not(.ion-palette-dark) {
@@ -131,6 +207,19 @@ ion-button {
 /* El gris de Ionic no alcanza el contraste mínimo de 4,5:1. */
 ion-segment-button {
   --color: var(--app-muted);
+}
+
+// Icono de categoría o meta sobre un fondo suave de su propio color.
+.app-tinted-icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+.ion-palette-dark .app-tinted-icon {
+  filter: brightness(1.25);
 }
 
 .app-section-title {

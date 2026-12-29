@@ -18,7 +18,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
       @for (row of rows(); track row.key) {
         <li>
           <a class="app-row" [routerLink]="row.link" routerDirection="forward">
-            <ion-icon [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
+            <ion-icon class="app-tinted-icon" [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
             <span class="app-row-text">
               <span class="app-row-title">{{ row.name }}</span>
               <span class="app-row-detail">

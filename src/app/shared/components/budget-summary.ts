@@ -66,7 +66,7 @@ import { ProgressBar } from './progress-bar';
       color: var(--app-muted);
     }
     .notice {
-      color: var(--app-notice);
+      color: var(--app-notice-text);
     }
     .warning {
       color: var(--app-warning);

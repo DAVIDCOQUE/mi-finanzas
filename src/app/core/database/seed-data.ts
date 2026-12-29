@@ -6,28 +6,28 @@ import { createId } from '../utils/id';
 type CategorySeed = readonly [name: string, icon: string, color: string];
 
 const EXPENSE_CATEGORIES: readonly CategorySeed[] = [
-  ['Alimentación', 'cart-outline', '#2f855a'],
-  ['Vivienda', 'home-outline', '#2b6cb0'],
-  ['Servicios', 'receipt-outline', '#b7791f'],
-  ['Internet', 'wifi-outline', '#0987a0'],
-  ['Transporte', 'bus-outline', '#4c51bf'],
-  ['Gimnasio', 'barbell-outline', '#c05621'],
-  ['Educación', 'school-outline', '#2c5282'],
-  ['Inglés', 'language-outline', '#6b46c1'],
-  ['Comidas fuera', 'restaurant-outline', '#c53030'],
-  ['Cafés y bebidas', 'cafe-outline', '#8b5e34'],
-  ['Domicilios', 'bicycle-outline', '#dd6b20'],
-  ['Compras personales', 'bag-handle-outline', '#b83280'],
-  ['Entretenimiento', 'game-controller-outline', '#805ad5'],
-  ['Salud', 'medkit-outline', '#e53e3e'],
-  ['Otros', 'ellipsis-horizontal-outline', '#718096'],
+  ['Alimentación', 'cart-outline', '#0a9a54'],
+  ['Vivienda', 'home-outline', '#2f6bff'],
+  ['Servicios', 'receipt-outline', '#b37700'],
+  ['Internet', 'wifi-outline', '#0891b2'],
+  ['Transporte', 'bus-outline', '#5b5bf0'],
+  ['Gimnasio', 'barbell-outline', '#d9480f'],
+  ['Educación', 'school-outline', '#1f6fe0'],
+  ['Inglés', 'language-outline', '#8247f5'],
+  ['Comidas fuera', 'restaurant-outline', '#e5303f'],
+  ['Cafés y bebidas', 'cafe-outline', '#a8602a'],
+  ['Domicilios', 'bicycle-outline', '#ea580c'],
+  ['Compras personales', 'bag-handle-outline', '#dd2a86'],
+  ['Entretenimiento', 'game-controller-outline', '#9a45f0'],
+  ['Salud', 'medkit-outline', '#ee3b5b'],
+  ['Otros', 'ellipsis-horizontal-outline', '#64748b'],
 ];
 
 const INCOME_CATEGORIES: readonly CategorySeed[] = [
-  ['Salario', 'briefcase-outline', '#276749'],
-  ['Freelance', 'laptop-outline', '#2c7a7b'],
-  ['Inversiones', 'trending-up-outline', '#38a169'],
-  ['Otros ingresos', 'cash-outline', '#718096'],
+  ['Salario', 'briefcase-outline', '#12904c'],
+  ['Freelance', 'laptop-outline', '#0d9488'],
+  ['Inversiones', 'trending-up-outline', '#16a34a'],
+  ['Otros ingresos', 'cash-outline', '#64748b'],
 ];
 
 function withEntityFields<T extends object>(data: T, now: string): T & Entity {

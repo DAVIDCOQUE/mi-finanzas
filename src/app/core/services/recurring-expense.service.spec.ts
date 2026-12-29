@@ -77,9 +77,14 @@ describe('gastos fijos', () => {
       budgets: 'id, month, &[categoryId+month]', goals: 'id, sortOrder', settings: 'id',
     });
     await old.table('accounts').add({ id: 'a', name: 'Banco' });
+    await old.table('categories').bulkAdd([
+      { id: 'c', name: 'Salud', color: '#e53e3e' },
+      { id: 'd', name: 'Propia', color: '#123456' },
+    ]);
     old.close();
     await db.open();
     expect(await db.accounts.toArray()).toEqual([{ id: 'a', name: 'Banco' }]);
     expect(await db.recurringExpenses.count()).toBe(0);
+    expect((await db.categories.toArray()).map(({ color }) => color)).toEqual(['#ee3b5b', '#123456']);
   });
 });

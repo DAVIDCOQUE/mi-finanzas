@@ -1,9 +1,9 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { SettingsRepository } from '../database/repositories/settings.repository';
-import { CurrencyCode, Settings, ThemePreference } from '../models';
+import { AccentColor, CurrencyCode, Settings, ThemePreference } from '../models';
 
 const DARK_CLASS = 'ion-palette-dark';
-const THEME_COLORS = { light: '#f4f6f3', dark: '#111512' };
+const THEME_COLORS = { light: '#f1f8f4', dark: '#0c1310' };
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
@@ -13,6 +13,7 @@ export class SettingsService {
   private readonly state = signal<Settings | null>(null);
 
   readonly theme = computed<ThemePreference>(() => this.state()?.theme ?? 'light');
+  readonly accent = computed<AccentColor>(() => this.state()?.accent ?? 'green');
   readonly mainCurrency = computed<CurrencyCode>(() => this.state()?.mainCurrency ?? 'COP');
   readonly lastAccountId = computed(() => this.state()?.lastAccountId ?? null);
 
@@ -33,6 +34,11 @@ export class SettingsService {
 
   async setTheme(theme: ThemePreference): Promise<void> {
     this.state.set(await this.repository.update({ theme }));
+    this.applyTheme();
+  }
+
+  async setAccent(accent: AccentColor): Promise<void> {
+    this.state.set(await this.repository.update({ accent }));
     this.applyTheme();
   }
 
@@ -58,10 +64,13 @@ export class SettingsService {
   private applyTheme(): void {
     const theme = this.theme();
     const isDark = theme === 'dark' || (theme === 'system' && !!this.systemDark?.matches);
-    this.document.documentElement.classList.toggle(DARK_CLASS, isDark);
+    const root = this.document.documentElement;
+    root.classList.toggle(DARK_CLASS, isDark);
+    root.dataset['accent'] = this.accent();
     this.dark.set(isDark);
-    this.document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', isDark ? THEME_COLORS.dark : THEME_COLORS.light);
+    const background =
+      this.document.defaultView?.getComputedStyle(root).getPropertyValue('--ion-background-color').trim() ||
+      THEME_COLORS[isDark ? 'dark' : 'light'];
+    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
   }
 }

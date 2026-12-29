@@ -1,8 +1,9 @@
 import { AppError } from '../errors/app-error';
 import {
-  Account, Budget, Category, CreditCard, CURRENCIES, CurrencyCode, Entity, Goal, GoalIndicator,
+  ACCENT_COLORS, Account, Budget, Category, CreditCard, CURRENCIES, CurrencyCode, Entity, Goal, GoalIndicator,
   RecurringExpense, Settings, SETTINGS_ID, Transaction,
 } from '../models';
+import { toVividColor } from './colors';
 import { validateGoal } from './goals';
 import { validateBudget, validateCreditCard, validateRecurring, validateTransaction } from './rules';
 
@@ -105,6 +106,7 @@ function toReader(value: unknown, name: string): RecordReader {
     : fail(name);
 }
 
+const COLOR = /^#[\da-f]{6}$/i;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[];
 
@@ -166,7 +168,7 @@ function readCategory(reader: RecordReader): Category {
     name: reader.text('name'),
     kind: reader.oneOf('kind', ['income', 'expense']),
     icon: reader.matching('icon', /^[a-z-]+$/),
-    color: reader.matching('color', /^#[\da-f]{6}$/i),
+    color: toVividColor(reader.matching('color', COLOR)),
     isActive: reader.flag('isActive'),
   };
 }
@@ -191,8 +193,10 @@ function readIndicator(reader: RecordReader): GoalIndicator {
 }
 
 function readGoal(reader: RecordReader): Goal {
+  const color = reader.optionalText('color') === null ? {} : { color: toVividColor(reader.matching('color', COLOR)) };
   return {
     ...reader.entity(),
+    ...color,
     name: reader.text('name'),
     description: reader.text('description'),
     icon: reader.matching('icon', /^[a-z-]+$/),
@@ -208,6 +212,7 @@ function readSettings(reader: RecordReader): Settings {
     ...reader.entity(),
     id: SETTINGS_ID,
     theme: reader.oneOf('theme', ['light', 'dark', 'system']),
+    ...(reader.optionalText('accent') === null ? {} : { accent: reader.oneOf('accent', ACCENT_COLORS) }),
     mainCurrency: reader.oneOf('mainCurrency', CURRENCY_CODES),
     lastAccountId: reader.optionalText('lastAccountId'),
     lastBackupAt: reader.optionalText('lastBackupAt') === null ? null : reader.timestamp('lastBackupAt'),

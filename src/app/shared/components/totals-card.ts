@@ -62,7 +62,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
     .amount {
       font-size: 1.25rem;
       font-weight: 700;
-      color: var(--app-income);
+      color: var(--app-balance, var(--ion-color-primary));
     }
     .amount.main {
       font-size: 2.1rem;

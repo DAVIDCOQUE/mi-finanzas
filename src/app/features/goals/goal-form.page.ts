@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -12,12 +12,14 @@ import { GoalService } from '../../core/services/goal.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { addMonths, todayIso, toMonthKey } from '../../core/utils/date';
+import { getGoalStyle, suggestGoalStyle } from '../../core/utils/goal-style';
 import { validateGoal } from '../../core/utils/goals';
 import { createId } from '../../core/utils/id';
 import { parseAmount, toAmountText } from '../../core/utils/money';
 import { getMonthRange } from '../../core/utils/periods';
 import { AmountInput } from '../../shared/components/amount-input';
 import { Choice, ChoiceGroup } from '../../shared/components/choice-group';
+import { COLOR_CHOICES, ICON_CHOICES } from '../../shared/style-options';
 import { injectClosePage } from '../../shared/utils/close-page';
 
 @Component({
@@ -50,6 +52,8 @@ export class GoalFormPage {
     { id: 'paused', label: 'En pausa' },
     { id: 'completed', label: 'Completada' },
   ];
+  protected readonly iconChoices = ICON_CHOICES;
+  protected readonly colorChoices = COLOR_CHOICES;
   protected readonly kindChoices: readonly Choice[] = [
     { id: 'count', label: 'Cantidad' },
     { id: 'money', label: 'Dinero' },
@@ -58,6 +62,7 @@ export class GoalFormPage {
 
   protected readonly form = this.builder.group({
     name: '',
+    ...suggestGoalStyle(''),
     description: '',
     deadline: getMonthRange(addMonths(toMonthKey(todayIso()), 12)).to,
     status: 'active' as GoalStatus,
@@ -80,7 +85,6 @@ export class GoalFormPage {
     const { indicators, ...value } = this.value();
     return {
       ...value,
-      icon: this.current()?.icon ?? 'flag-outline',
       sortOrder: this.current()?.sortOrder ?? 0,
       indicators: indicators.map(({ id, label, kind, current, target }): GoalIndicator => ({
         id,
@@ -94,6 +98,13 @@ export class GoalFormPage {
   protected readonly problem = computed(() => validateGoal(this.data()));
 
   constructor() {
+    const { name, icon, color } = this.form.controls;
+    // En una meta nueva, el aspecto sigue al nombre hasta que se elige uno.
+    name.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      if (!this.id && icon.pristine && color.pristine) {
+        this.form.patchValue(suggestGoalStyle(value));
+      }
+    });
     void this.load();
   }
 
@@ -160,7 +171,7 @@ export class GoalFormPage {
       for (const indicator of indicators) {
         this.form.controls.indicators.push(this.createIndicator(indicator));
       }
-      this.form.patchValue({ name, description, deadline, status });
+      this.form.patchValue({ name, description, deadline, status, ...getGoalStyle(goal) });
     }
     this.loaded.set(true);
   }

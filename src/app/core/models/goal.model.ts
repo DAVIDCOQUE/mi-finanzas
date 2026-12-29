@@ -17,6 +17,8 @@ export interface Goal extends Entity {
   name: string;
   description: string;
   icon: string;
+  /** Color `#rrggbb` elegido. Sin él, el aspecto se propone según el nombre. */
+  color?: string;
   /** Fecha local `YYYY-MM-DD`. */
   deadline: string;
   status: GoalStatus;

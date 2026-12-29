@@ -1,17 +1,20 @@
 import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonRouterLinkWithHref,
   IonSegment, IonSegmentButton, IonTitle, IonToolbar,
 } from '@ionic/angular';
-import { ThemePreference } from '../../core/models';
+import { AccentColor, ThemePreference } from '../../core/models';
 import { SettingsService } from '../../core/services/settings.service';
 import { StorageService } from '../../core/services/storage.service';
+import { ChoiceGroup } from '../../shared/components/choice-group';
+import { ACCENT_CHOICES } from '../../shared/style-options';
 
 @Component({
   selector: 'app-settings-page',
   imports: [
-    IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonSegment,
+    ChoiceGroup, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonSegment,
     IonRouterLinkWithHref, IonSegmentButton, IonTitle, IonToolbar, RouterLink,
   ],
   template: `
@@ -37,6 +40,13 @@ import { StorageService } from '../../core/services/storage.service';
             </ion-segment-button>
           }
         </ion-segment>
+        <app-choice-group
+          label="Color de la app"
+          [choices]="accents"
+          [compact]="true"
+          [ngModel]="settings.accent()"
+          (ngModelChange)="onAccentChange($event)"
+        />
       </section>
 
       <nav class="app-card app-rows" aria-label="Opciones">
@@ -86,6 +96,10 @@ import { StorageService } from '../../core/services/storage.service';
     a + a {
       border-top: 1px solid var(--app-border);
     }
+    app-choice-group {
+      display: block;
+      margin-top: 16px;
+    }
     h2 {
       display: flex;
       align-items: center;
@@ -113,6 +127,12 @@ export class SettingsPage {
     { value: 'dark', label: 'Oscuro' },
     { value: 'system', label: 'Sistema' },
   ];
+
+  protected readonly accents = ACCENT_CHOICES;
+
+  protected async onAccentChange(accent: AccentColor): Promise<void> {
+    await this.settings.setAccent(accent);
+  }
 
   protected async onThemeChange(value: unknown): Promise<void> {
     const option = this.themes.find((theme) => theme.value === value);

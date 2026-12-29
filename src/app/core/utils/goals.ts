@@ -6,6 +6,12 @@ export function getIndicatorProgress({ current, target }: GoalIndicator): number
   return Math.min(1, current / target);
 }
 
+/** Suma `delta` al avance. Un porcentaje no sale de 0 a 100 y ningún avance baja de cero. */
+export function advanceIndicator(indicator: GoalIndicator, delta: number): GoalIndicator {
+  const max = indicator.kind === 'percentage' ? 100 : Infinity;
+  return { ...indicator, current: Math.min(max, Math.max(0, indicator.current + delta)) };
+}
+
 /** Promedio de los indicadores, para que ninguno compense a otro por exceso. */
 export function getGoalProgress({ indicators }: Pick<Goal, 'indicators'>): number {
   const total = indicators.reduce((sum, indicator) => sum + getIndicatorProgress(indicator), 0);

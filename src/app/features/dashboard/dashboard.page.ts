@@ -50,7 +50,7 @@ const RECENT_COUNT = 5;
     .reminder ion-icon {
       flex: none;
       font-size: 20px;
-      color: var(--app-notice);
+      color: var(--app-notice-text);
     }
     .heading {
       display: flex;

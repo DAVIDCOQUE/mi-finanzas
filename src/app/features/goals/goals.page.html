@@ -13,9 +13,9 @@
   @if (cards(); as cards) {
     <ul>
       @for (goal of cards; track goal.id) {
-        <li class="app-card" [class.inactive]="goal.status !== 'active'">
+        <li class="app-card" [class.inactive]="goal.status !== 'active'" [style.--goal-color]="goal.color">
           <a [routerLink]="['/goals', goal.id]" routerDirection="forward">
-            <ion-icon [name]="goal.icon" aria-hidden="true" />
+            <span class="badge"><ion-icon [name]="goal.icon" aria-hidden="true" /></span>
             <span class="text">
               <span class="heading">
                 <strong>{{ goal.name }}</strong>
@@ -31,15 +31,37 @@
                 <span class="value">{{ indicator.value }}</span>
               </div>
               <div class="line">
-                <app-progress-bar [label]="indicator.label" [usage]="indicator.usage" />
-                @if (indicator.canIncrement) {
+                @if (indicator.canAdvance && indicator.step; as step) {
                   <button
                     type="button"
-                    [attr.aria-label]="'Sumar uno a ' + indicator.label"
-                    (click)="increment(goal.id, indicator.id)"
+                    class="minus"
+                    [disabled]="indicator.isEmpty"
+                    [attr.aria-label]="'Restar ' + step + ' a ' + indicator.label"
+                    (click)="advance(goal.id, indicator.id, -step)"
                   >
-                    +1
+                    −
                   </button>
+                }
+                <app-progress-bar [label]="indicator.label" [usage]="indicator.usage" />
+                @if (indicator.canAdvance) {
+                  @if (indicator.step; as step) {
+                    <button
+                      type="button"
+                      [disabled]="indicator.isFull"
+                      [attr.aria-label]="'Sumar ' + step + ' a ' + indicator.label"
+                      (click)="advance(goal.id, indicator.id, step)"
+                    >
+                      {{ indicator.stepLabel }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Sumar a ' + indicator.label"
+                      (click)="askAmount(goal.id, indicator)"
+                    >
+                      Sumar
+                    </button>
+                  }
                 }
               </div>
             </div>
@@ -57,4 +79,17 @@
       }
     </ul>
   }
+
+  <dialog #dialog closedby="any" aria-labelledby="advance-title" (close)="editing.set(null)">
+    <form (submit)="$event.preventDefault(); applyAmount(1)">
+      <h2 id="advance-title">{{ editing()?.label }}</h2>
+      <p class="muted">Llevas {{ editing()?.value }}</p>
+      <app-amount-input label="¿Cuánto cambia?" [formControl]="amount" [currency]="currency()" />
+      <div class="actions">
+        <ion-button fill="clear" color="medium" (click)="closeDialog()">Cancelar</ion-button>
+        <ion-button fill="outline" (click)="applyAmount(-1)">Restar</ion-button>
+        <ion-button (click)="applyAmount(1)">Sumar</ion-button>
+      </div>
+    </form>
+  </dialog>
 </ion-content>

@@ -16,7 +16,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
         <li>
           <span class="line">
             <span class="name">
-              <ion-icon [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
+              <ion-icon class="app-tinted-icon" [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
               {{ row.name }}
             </span>
             <span class="amount">

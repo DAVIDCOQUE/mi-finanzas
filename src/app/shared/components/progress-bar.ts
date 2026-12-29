@@ -24,7 +24,7 @@ import { BudgetLevel, toPercent } from '../../core/utils/budgets';
     div {
       height: 100%;
       border-radius: inherit;
-      background: var(--app-income);
+      background: var(--app-progress-color, var(--app-income));
       transition: width 200ms ease-out;
     }
     :host(.notice) div {

@@ -13,7 +13,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { validateCategory } from '../../core/utils/rules';
 import { Choice, ChoiceGroup } from '../../shared/components/choice-group';
 import { injectClosePage } from '../../shared/utils/close-page';
-import { COLOR_CHOICES, ICON_CHOICES } from './category-options';
+import { COLOR_CHOICES, ICON_CHOICES } from '../../shared/style-options';
 
 @Component({
   selector: 'app-category-form-page',

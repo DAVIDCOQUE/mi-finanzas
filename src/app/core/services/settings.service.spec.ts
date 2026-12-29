@@ -14,6 +14,7 @@ describe('SettingsService', () => {
     expect(service.theme()).toBe('light');
 
     await service.setTheme('dark');
+    await service.setAccent('blue');
     expect(document.documentElement.classList).toContain('ion-palette-dark');
 
     TestBed.inject(AppDatabase).close();
@@ -23,6 +24,7 @@ describe('SettingsService', () => {
     const restarted = TestBed.inject(SettingsService);
     await restarted.load();
     expect(restarted.theme()).toBe('dark');
+    expect(document.documentElement.dataset['accent']).toBe('blue');
     expect(document.documentElement.classList).toContain('ion-palette-dark');
   });
 });

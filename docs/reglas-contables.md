@@ -76,6 +76,8 @@ El pago de tarjeta es una transferencia hacia una cuenta `credit`, por lo que la
 - El avance se registra a mano; no se calcula a partir de cuentas ni movimientos.
 - Cada indicador se mide en porcentaje, dinero (moneda principal) o cantidad.
 - El avance de la meta es el promedio de sus indicadores, cada uno limitado al 100 %.
+- El avance se cambia a mano desde la tarjeta: de 1 en 1 en cantidades, de 5 en 5 en porcentajes y con el
+  importe que se escriba en dinero. No baja de cero ni crea movimientos.
 - Alcanzar el objetivo no cierra la meta: el estado lo decide el usuario.
 
 ## Validaciones

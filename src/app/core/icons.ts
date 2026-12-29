@@ -1,14 +1,14 @@
 import { addIcons } from 'ionicons';
 import {
-  addOutline, airplaneOutline, backspaceOutline, cardOutline, chevronBackOutline, barbellOutline, bagHandleOutline, bicycleOutline, briefcaseOutline, busOutline,
+  addOutline, airplaneOutline, backspaceOutline, cardOutline, chevronBackOutline, barbellOutline, bagHandleOutline, bookOutline, bicycleOutline, briefcaseOutline, busOutline,
   cafeOutline, calendarOutline, carOutline, cartOutline, cashOutline, checkmarkCircleOutline, chevronForwardOutline, createOutline, ellipsisHorizontalOutline,
-  flagOutline, gameControllerOutline, giftOutline, homeOutline, laptopOutline, languageOutline,
-  medkitOutline, moonOutline, pawOutline, phonePortraitOutline, pieChartOutline, pricetagsOutline, receiptOutline, restaurantOutline,
-  schoolOutline, settingsOutline, shieldCheckmarkOutline, shirtOutline, sparklesOutline, swapHorizontalOutline, swapVerticalOutline,
-  trendingUpOutline, walletOutline, warningOutline, wifiOutline,
+  flagOutline, gameControllerOutline, giftOutline, heartOutline, homeOutline, laptopOutline, languageOutline,
+  medkitOutline, moonOutline, pawOutline, peopleOutline, phonePortraitOutline, pieChartOutline, pricetagsOutline, receiptOutline, restaurantOutline,
+  schoolOutline, settingsOutline, shieldCheckmarkOutline, shirtOutline, sparklesOutline, statsChartOutline, swapHorizontalOutline, swapVerticalOutline,
+  trendingUpOutline, trophyOutline, walletOutline, warningOutline, wifiOutline,
 } from 'ionicons/icons';
 
-/** Iconos que el usuario puede asignar a una categoría. */
+/** Iconos que el usuario puede asignar a una categoría o a una meta. */
 const CATEGORY_ICON_DATA = {
   'cart-outline': cartOutline,
   'home-outline': homeOutline,
@@ -34,6 +34,13 @@ const CATEGORY_ICON_DATA = {
   'paw-outline': pawOutline,
   'shirt-outline': shirtOutline,
   'phone-portrait-outline': phonePortraitOutline,
+  'book-outline': bookOutline,
+  'heart-outline': heartOutline,
+  'people-outline': peopleOutline,
+  'stats-chart-outline': statsChartOutline,
+  'shield-checkmark-outline': shieldCheckmarkOutline,
+  'trophy-outline': trophyOutline,
+  'flag-outline': flagOutline,
   'ellipsis-horizontal-outline': ellipsisHorizontalOutline,
 };
 
@@ -51,12 +58,10 @@ export function registerIcons(): void {
     'chevron-back-outline': chevronBackOutline,
     'chevron-forward-outline': chevronForwardOutline,
     'create-outline': createOutline,
-    'flag-outline': flagOutline,
     'moon-outline': moonOutline,
     'pie-chart-outline': pieChartOutline,
     'pricetags-outline': pricetagsOutline,
     'settings-outline': settingsOutline,
-    'shield-checkmark-outline': shieldCheckmarkOutline,
     'sparkles-outline': sparklesOutline,
     'swap-horizontal-outline': swapHorizontalOutline,
     'swap-vertical-outline': swapVerticalOutline,

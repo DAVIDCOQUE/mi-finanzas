@@ -42,7 +42,7 @@ import { LedgerService } from '../../core/services/ledger.service';
           @for (category of group.categories; track category.id) {
             <li>
               <a class="app-row" [routerLink]="['/categories', category.id]" routerDirection="forward">
-                <ion-icon [name]="category.icon" [style.color]="category.color" aria-hidden="true" />
+                <ion-icon class="app-tinted-icon" [name]="category.icon" [style.color]="category.color" aria-hidden="true" />
                 <span class="app-row-text app-row-title">{{ category.name }}</span>
                 <ion-icon name="chevron-forward-outline" aria-hidden="true" />
               </a>
