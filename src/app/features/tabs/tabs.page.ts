@@ -1,16 +1,32 @@
 import { Location } from '@angular/common';
 import { Component, DOCUMENT, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import {
+  IonIcon, IonLabel, IonRouterLinkWithHref, IonTabBar, IonTabButton, IonTabs,
+} from '@ionic/angular';
 import { fromEvent, map } from 'rxjs';
 
 @Component({
   selector: 'app-tabs-page',
-  imports: [IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
+  imports: [
+    IonIcon, IonLabel, IonRouterLinkWithHref, IonTabBar, IonTabButton, IonTabs, RouterLink,
+  ],
   template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom">
-        @for (tab of tabs; track tab.path) {
+        @for (tab of tabs; track tab.path; let index = $index) {
+          @if (index === 2) {
+            <a
+              class="register"
+              routerLink="/transactions/new"
+              routerDirection="forward"
+              aria-label="Registrar movimiento"
+            >
+              <span><ion-icon name="add-outline" aria-hidden="true" /></span>
+              <strong aria-hidden="true">Registrar</strong>
+            </a>
+          }
           <ion-tab-button
             [layout]="isDesktop() ? 'icon-start' : 'icon-top'"
             [tab]="tab.path"
@@ -24,6 +40,43 @@ import { fromEvent, map } from 'rxjs';
     </ion-tabs>
   `,
   styles: `
+    .register {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      max-width: 168px;
+      height: 100%;
+      text-decoration: none;
+    }
+    .register span {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
+      font-size: 28px;
+      transition: transform 120ms ease-out;
+    }
+    .register:active span {
+      transform: scale(0.92);
+    }
+    .register:focus-visible {
+      outline: 2px solid var(--ion-color-primary);
+      outline-offset: -2px;
+      border-radius: 16px;
+    }
+    .register strong {
+      display: none;
+    }
+    ion-tab-button ion-icon {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    ion-tab-button.tab-selected ion-icon {
+      transform: translateY(-1px) scale(1.1);
+    }
+
     /* En escritorio, menú lateral en lugar de barra inferior. */
     @media (min-width: 1024px) {
       ion-tabs {
@@ -56,6 +109,32 @@ import { fromEvent, map } from 'rxjs';
       ion-tab-button.tab-selected {
         background: rgba(var(--ion-color-primary-rgb), 0.14);
         font-weight: 600;
+      }
+      .register {
+        display: flex;
+        flex: none;
+        order: -1;
+        gap: 14px;
+        width: 100%;
+        max-width: none;
+        height: 3rem;
+        margin-bottom: 8px;
+        padding-inline: 14px;
+        border-radius: 14px;
+        background: var(--ion-color-primary);
+        color: var(--ion-color-primary-contrast);
+      }
+      .register span {
+        width: auto;
+        height: auto;
+        font-size: 24px;
+      }
+      .register:focus-visible {
+        outline-offset: 2px;
+      }
+      .register strong {
+        display: block;
+        font-size: 1rem;
       }
       ion-label {
         margin: 0 0 0 14px;

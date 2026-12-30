@@ -14,6 +14,7 @@ export class SettingsService {
 
   readonly theme = computed<ThemePreference>(() => this.state()?.theme ?? 'light');
   readonly accent = computed<AccentColor>(() => this.state()?.accent ?? 'green');
+  readonly feedbackEnabled = computed(() => this.state()?.feedbackEnabled ?? true);
   readonly mainCurrency = computed<CurrencyCode>(() => this.state()?.mainCurrency ?? 'COP');
   readonly lastAccountId = computed(() => this.state()?.lastAccountId ?? null);
 
@@ -40,6 +41,10 @@ export class SettingsService {
   async setAccent(accent: AccentColor): Promise<void> {
     this.state.set(await this.repository.update({ accent }));
     this.applyTheme();
+  }
+
+  async setFeedbackEnabled(feedbackEnabled: boolean): Promise<void> {
+    this.state.set(await this.repository.update({ feedbackEnabled }));
   }
 
   /** Ajustes vigentes. Solo existen después de `load`. */

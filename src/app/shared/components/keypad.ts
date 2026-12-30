@@ -1,5 +1,6 @@
-import { Component, output } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
+import { FeedbackService } from '../../core/services/feedback.service';
 
 @Component({
   selector: 'app-keypad',
@@ -12,7 +13,7 @@ import { IonIcon } from '@ionic/angular';
         type="button"
         [attr.aria-label]="key === 'delete' ? 'Borrar' : null"
         (mousedown)="$event.preventDefault()"
-        (click)="pressed.emit(key)"
+        (click)="press(key)"
       >
         @if (key === 'delete') {
           <ion-icon name="backspace-outline" aria-hidden="true" />
@@ -38,9 +39,11 @@ import { IonIcon } from '@ionic/angular';
       font-size: 1.35rem;
       font-weight: 500;
       touch-action: manipulation;
+      transition: transform 120ms ease-out;
     }
     button:active {
       background: var(--app-border);
+      transform: scale(0.95);
     }
     @media (hover: hover) and (pointer: fine) {
       :host {
@@ -52,4 +55,10 @@ import { IonIcon } from '@ionic/angular';
 export class Keypad {
   readonly pressed = output<string>();
   protected readonly keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'delete'];
+  private readonly feedback = inject(FeedbackService);
+
+  protected press(key: string): void {
+    this.feedback.play('tap');
+    this.pressed.emit(key);
+  }
 }

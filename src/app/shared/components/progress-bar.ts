@@ -12,7 +12,7 @@ import { BudgetLevel, toPercent } from '../../core/utils/budgets';
     '[attr.aria-label]': 'label()',
     '[class]': 'level()',
   },
-  template: `<div [style.width.%]="width()"></div>`,
+  template: `<div [style.transform]="'translateX(' + (width() - 100) + '%)'"></div>`,
   styles: `
     :host {
       display: block;
@@ -25,7 +25,7 @@ import { BudgetLevel, toPercent } from '../../core/utils/budgets';
       height: 100%;
       border-radius: inherit;
       background: var(--app-progress-color, var(--app-income));
-      transition: width 200ms ease-out;
+      transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     :host(.notice) div {
       background: var(--app-notice);

@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonRouterLink,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink,
   IonRouterLinkWithHref, IonTitle, IonToolbar,
 } from '@ionic/angular';
 import { ClockService } from '../../core/services/clock.service';
@@ -26,7 +26,7 @@ const RECENT_COUNT = 5;
   selector: 'app-dashboard-page',
   imports: [
     AccountRows, BudgetSummary, CategoryBars, EmptyState, FlowSummary, IonButton, IonButtons,
-    IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonRouterLink, IonRouterLinkWithHref,
+    IonContent, IonHeader, IonIcon, IonRouterLink, IonRouterLinkWithHref,
     IonTitle, IonToolbar, RecurringSummary, RouterLink, TotalsCard, TransactionList,
   ],
   templateUrl: './dashboard.page.html',

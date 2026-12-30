@@ -1,8 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
-  IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonRouterLink,
-  IonTitle, IonToolbar,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar,
 } from '@ionic/angular';
 import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
@@ -25,8 +23,8 @@ const PAGE_SIZE = 100;
 @Component({
   selector: 'app-transactions-page',
   imports: [
-    EmptyState, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon,
-    IonRouterLink, IonTitle, IonToolbar, MoneyPipe, RouterLink, TransactionList,
+    EmptyState, IonButton, IonButtons, IonContent, IonHeader, IonIcon,
+    IonTitle, IonToolbar, MoneyPipe, TransactionList,
   ],
   templateUrl: './transactions.page.html',
   styleUrl: './transactions.page.scss',

@@ -3,9 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonRouterLinkWithHref,
-  IonSegment, IonSegmentButton, IonTitle, IonToolbar,
+  IonSegment, IonSegmentButton, IonTitle, IonToggle, IonToolbar,
 } from '@ionic/angular';
 import { AccentColor, ThemePreference } from '../../core/models';
+import { FeedbackService } from '../../core/services/feedback.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { StorageService } from '../../core/services/storage.service';
 import { ChoiceGroup } from '../../shared/components/choice-group';
@@ -15,7 +16,7 @@ import { ACCENT_CHOICES } from '../../shared/style-options';
   selector: 'app-settings-page',
   imports: [
     ChoiceGroup, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonSegment,
-    IonRouterLinkWithHref, IonSegmentButton, IonTitle, IonToolbar, RouterLink,
+    IonRouterLinkWithHref, IonSegmentButton, IonTitle, IonToggle, IonToolbar, RouterLink,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -47,6 +48,13 @@ import { ACCENT_CHOICES } from '../../shared/style-options';
           [ngModel]="settings.accent()"
           (ngModelChange)="onAccentChange($event)"
         />
+        <ion-toggle
+          justify="space-between"
+          [checked]="settings.feedbackEnabled()"
+          (ionChange)="onFeedbackChange($event.detail.checked)"
+        >
+          Sonidos y vibración
+        </ion-toggle>
       </section>
 
       <nav class="app-card app-rows" aria-label="Opciones">
@@ -100,6 +108,11 @@ import { ACCENT_CHOICES } from '../../shared/style-options';
       display: block;
       margin-top: 16px;
     }
+    ion-toggle {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+    }
     h2 {
       display: flex;
       align-items: center;
@@ -128,10 +141,17 @@ export class SettingsPage {
     { value: 'system', label: 'Sistema' },
   ];
 
+  private readonly feedback = inject(FeedbackService);
   protected readonly accents = ACCENT_CHOICES;
 
   protected async onAccentChange(accent: AccentColor): Promise<void> {
     await this.settings.setAccent(accent);
+  }
+
+  protected async onFeedbackChange(enabled: boolean): Promise<void> {
+    await this.settings.setFeedbackEnabled(enabled);
+    // Muestra de lo que se acaba de activar; apagado no suena.
+    this.feedback.play('up');
   }
 
   protected async onThemeChange(value: unknown): Promise<void> {

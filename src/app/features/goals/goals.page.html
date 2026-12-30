@@ -10,27 +10,40 @@
 </ion-header>
 
 <ion-content class="app-page app-wide">
+  <p class="app-visually-hidden" role="status">{{ announcement() }}</p>
   @if (cards(); as cards) {
     <ul>
       @for (goal of cards; track goal.id) {
-        <li class="app-card" [class.inactive]="goal.status !== 'active'" [style.--goal-color]="goal.color">
+        <li
+          class="app-card"
+          [class.inactive]="goal.status !== 'active'"
+          [class.done]="pulse()?.isDone && pulse()?.goalId === goal.id"
+          [style.--goal-color]="goal.color"
+        >
           <a [routerLink]="['/goals', goal.id]" routerDirection="forward">
             <span class="badge"><ion-icon [name]="goal.icon" aria-hidden="true" /></span>
             <span class="text">
               <span class="heading">
                 <strong>{{ goal.name }}</strong>
-                <strong>{{ goal.percent }}</strong>
+                @for (percent of [goal.percent]; track percent) {
+                  <strong [class.changed]="pulse()?.goalId === goal.id">{{ percent }}</strong>
+                }
               </span>
               <span class="muted">{{ goal.description }}</span>
             </span>
           </a>
           @for (indicator of goal.indicators; track indicator.id) {
-            <div class="indicator">
+            <div class="indicator" [class.down]="pulse()?.isUp === false">
               <div class="line">
                 <span class="muted">{{ indicator.label }}</span>
-                <span class="value">{{ indicator.value }}</span>
+                @for (value of [indicator.value]; track value) {
+                  <span class="value" [class.changed]="pulse()?.indicatorId === indicator.id">{{ value }}</span>
+                }
               </div>
-              <div class="line">
+              <div class="line controls">
+                @for (change of pulse()?.indicatorId === indicator.id ? [pulse()!] : []; track change.key) {
+                  <span class="change" aria-hidden="true">{{ change.text }}</span>
+                }
                 @if (indicator.canAdvance && indicator.step; as step) {
                   <button
                     type="button"

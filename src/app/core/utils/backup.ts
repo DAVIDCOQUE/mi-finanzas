@@ -62,6 +62,10 @@ class RecordReader {
     return Number.isSafeInteger(value) ? (value as number) : this.invalid(key);
   }
 
+  has(key: string): boolean {
+    return this.fields[key] != null;
+  }
+
   flag(key: string): boolean {
     const value = this.fields[key];
     return typeof value === 'boolean' ? value : this.invalid(key);
@@ -193,7 +197,7 @@ function readIndicator(reader: RecordReader): GoalIndicator {
 }
 
 function readGoal(reader: RecordReader): Goal {
-  const color = reader.optionalText('color') === null ? {} : { color: toVividColor(reader.matching('color', COLOR)) };
+  const color = reader.has('color') ? { color: toVividColor(reader.matching('color', COLOR)) } : {};
   return {
     ...reader.entity(),
     ...color,
@@ -212,7 +216,8 @@ function readSettings(reader: RecordReader): Settings {
     ...reader.entity(),
     id: SETTINGS_ID,
     theme: reader.oneOf('theme', ['light', 'dark', 'system']),
-    ...(reader.optionalText('accent') === null ? {} : { accent: reader.oneOf('accent', ACCENT_COLORS) }),
+    ...(reader.has('accent') ? { accent: reader.oneOf('accent', ACCENT_COLORS) } : {}),
+    ...(reader.has('feedbackEnabled') ? { feedbackEnabled: reader.flag('feedbackEnabled') } : {}),
     mainCurrency: reader.oneOf('mainCurrency', CURRENCY_CODES),
     lastAccountId: reader.optionalText('lastAccountId'),
     lastBackupAt: reader.optionalText('lastBackupAt') === null ? null : reader.timestamp('lastBackupAt'),

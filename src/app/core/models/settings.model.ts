@@ -15,6 +15,8 @@ export interface Settings extends Entity {
   theme: ThemePreference;
   /** Color principal de la app. Sin él, verde. */
   accent?: AccentColor;
+  /** Sonidos y vibración. Sin él, activados. */
+  feedbackEnabled?: boolean;
   mainCurrency: CurrencyCode;
   /** Última cuenta usada, para preseleccionarla al registrar. */
   lastAccountId: string | null;

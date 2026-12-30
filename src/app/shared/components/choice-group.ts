@@ -88,6 +88,10 @@ let nextId = 0;
       background: var(--app-surface);
       font-size: 0.92rem;
       cursor: pointer;
+      transition: transform 120ms ease-out, background-color 150ms ease-out;
+    }
+    fieldset:enabled label:active {
+      transform: scale(0.96);
     }
     input {
       position: absolute;
@@ -112,9 +116,13 @@ let nextId = 0;
     ion-icon {
       font-size: 18px;
     }
+    /* Columnas repartidas para no dejar un hueco a la derecha. */
+    .compact {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    }
     .compact label {
       justify-content: center;
-      width: 48px;
       padding: 0;
     }
     .compact ion-icon {

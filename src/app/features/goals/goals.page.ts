@@ -9,6 +9,7 @@ import { liveSignal } from '../../core/database/live-signal';
 import { GoalRepository } from '../../core/database/repositories/goal.repository';
 import { Goal, GoalIndicator } from '../../core/models';
 import { ClockService } from '../../core/services/clock.service';
+import { FeedbackService } from '../../core/services/feedback.service';
 import { GoalService } from '../../core/services/goal.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { toPercent } from '../../core/utils/budgets';
@@ -22,6 +23,18 @@ import { ProgressBar } from '../../shared/components/progress-bar';
 
 /** Lo que suma cada toque. En dinero se pregunta el importe. */
 const STEPS = { count: 1, percentage: 5, money: null } as const;
+/** Último avance registrado, para animarlo en su sitio. */
+interface Pulse {
+  /** Distinto en cada toque, para que la animación se repita. */
+  key: number;
+  goalId: string;
+  indicatorId: string;
+  text: string;
+  isUp: boolean;
+  /** La meta acaba de llegar al 100 %. */
+  isDone: boolean;
+}
+
 const STATUS_ORDER = { active: 0, paused: 1, completed: 2 } as const;
 
 @Component({
@@ -36,6 +49,7 @@ const STATUS_ORDER = { active: 0, paused: 1, completed: 2 } as const;
 export class GoalsPage {
   private readonly repository = inject(GoalRepository);
   private readonly service = inject(GoalService);
+  private readonly feedback = inject(FeedbackService);
   private readonly today = inject(ClockService).today;
   protected readonly currency = inject(SettingsService).mainCurrency;
 
@@ -51,10 +65,31 @@ export class GoalsPage {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   /** Indicador de dinero cuyo avance se está cambiando. */
   protected readonly editing = signal<{ goalId: string; id: string; label: string; value: string } | null>(null);
+  protected readonly pulse = signal<Pulse | null>(null);
+  /** Resultado del avance para lectores de pantalla. */
+  protected readonly announcement = signal('');
   protected readonly amount = new FormControl('', { nonNullable: true });
 
   protected async advance(goalId: string, indicatorId: string, delta: number): Promise<void> {
-    await this.service.advance(goalId, indicatorId, delta);
+    const before = this.goals()?.find(({ id }) => id === goalId);
+    const goal = await this.service.advance(goalId, indicatorId, delta);
+    const indicator = goal.indicators.find(({ id }) => id === indicatorId);
+    const previous = before?.indicators.find(({ id }) => id === indicatorId);
+    if (!before || !indicator || !previous || indicator.current === previous.current) {
+      return;
+    }
+    const isUp = delta > 0;
+    const isDone = isUp && getGoalProgress(before) < 1 && getGoalProgress(goal) === 1;
+    this.feedback.play(isDone ? 'done' : isUp ? 'up' : 'down');
+    this.pulse.update((last) => ({
+      key: (last?.key ?? 0) + 1,
+      goalId,
+      indicatorId,
+      text: this.formatChange(indicator, delta),
+      isUp,
+      isDone,
+    }));
+    this.announcement.set(`${indicator.label}: ${this.formatValue(indicator)}`);
   }
 
   protected askAmount(goalId: string, { id, label, value }: { id: string; label: string; value: string }): void {
@@ -115,6 +150,12 @@ export class GoalsPage {
     }
     const date = `${formatShortDate(goal.deadline)} ${goal.deadline.slice(0, 4)}`;
     return getDaysLeft(goal, this.today()) < 0 ? `Venció el ${date}` : `Hasta el ${date}`;
+  }
+
+  private formatChange({ kind }: GoalIndicator, delta: number): string {
+    const size = Math.abs(delta);
+    const text = kind === 'money' ? formatMoney(size, this.currency()) : `${size}${kind === 'percentage' ? ' %' : ''}`;
+    return `${delta > 0 ? '+' : '−'}${text}`;
   }
 
   private formatValue({ kind, current, target }: GoalIndicator): string {

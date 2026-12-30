@@ -47,7 +47,7 @@ describe('respaldos', () => {
     await recurring.pay(rent.id, '2026-01');
     const [goal] = await db.goals.toArray();
     await db.goals.update(goal.id, { color: '#e5303f' });
-    await db.settings.toCollection().modify({ accent: 'purple' });
+    await db.settings.toCollection().modify({ accent: 'purple', feedbackEnabled: false });
   });
 
   afterEach(async () => {

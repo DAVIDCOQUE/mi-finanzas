@@ -32,8 +32,8 @@ export class GoalService {
     });
   }
 
-  /** Suma `delta` al avance de un indicador, o lo resta si es negativo. */
-  advance(id: string, indicatorId: string, delta: number): Promise<void> {
+  /** Suma `delta` al avance de un indicador, o lo resta si es negativo. Devuelve la meta guardada. */
+  advance(id: string, indicatorId: string, delta: number): Promise<Goal> {
     return this.db.transaction('rw', this.db.goals, async () => {
       const goal = await this.goals.findById(id);
       if (!goal) {
@@ -46,7 +46,7 @@ export class GoalService {
       if (problem) {
         throw new AppError(problem);
       }
-      await this.goals.replace(id, { ...goal, indicators });
+      return this.goals.replace(id, { ...goal, indicators });
     });
   }
 

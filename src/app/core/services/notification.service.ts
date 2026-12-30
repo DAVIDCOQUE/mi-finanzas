@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { AlertController, ToastController } from '@ionic/angular';
+import { FeedbackService } from './feedback.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly toasts = inject(ToastController);
   private readonly alerts = inject(AlertController);
+  private readonly feedback = inject(FeedbackService);
 
   async showError(message: string): Promise<void> {
     const toast = await this.toasts.create({ message, color: 'danger', duration: 4000, position: 'top' });
@@ -12,6 +14,7 @@ export class NotificationService {
   }
 
   async showSuccess(message: string): Promise<void> {
+    this.feedback.play('saved');
     const toast = await this.toasts.create({
       message,
       color: 'success',
