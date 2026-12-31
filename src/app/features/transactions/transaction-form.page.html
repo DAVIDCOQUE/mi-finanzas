@@ -4,6 +4,11 @@
       <ion-back-button defaultHref="/tabs/transactions" text="" aria-label="Volver" />
     </ion-buttons>
     <ion-title>{{ title() }}</ion-title>
+    @if (id && loaded()) {
+      <ion-buttons slot="end">
+        <ion-button color="danger" [disabled]="saving()" (click)="remove()">Eliminar</ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
@@ -86,14 +91,6 @@
           <span>Fecha</span>
           <input type="date" formControlName="date" [max]="today()" />
         </label>
-
-        @if (id) {
-          <div class="app-secondary-actions">
-            <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove()">
-              Eliminar movimiento
-            </ion-button>
-          </div>
-        }
       </form>
     } @else {
       <app-empty-state

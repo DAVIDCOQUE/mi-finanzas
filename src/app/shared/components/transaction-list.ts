@@ -30,10 +30,19 @@ import { MoneyPipe } from '../pipes/money.pipe';
               >
                 {{ row.amount | money: row.currency }}
               </span>
+              <ion-icon class="open" name="chevron-forward-outline" aria-hidden="true" />
             </a>
           </li>
         }
       </ul>
+    }
+  `,
+  styles: `
+    .open {
+      flex: none;
+      margin-inline: -6px;
+      font-size: 16px;
+      color: var(--app-muted);
     }
   `,
 })

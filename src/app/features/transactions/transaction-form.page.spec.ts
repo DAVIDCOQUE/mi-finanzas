@@ -86,6 +86,10 @@ describe('TransactionFormPage', () => {
     expect(await db.transactions.count()).toBe(0);
   });
 
+  it('no ofrece eliminar un movimiento que aún no existe', () => {
+    expect(page.querySelector('ion-header ion-button')).toBeNull();
+  });
+
   it('no duplica el gasto con un doble toque en Guardar', async () => {
     press('app-keypad button', '5');
     press('app-choice-group label', 'Transporte');

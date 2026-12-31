@@ -95,6 +95,7 @@
     }
 
     @if (filtered().length) {
+      <p class="hint">Toca un movimiento para corregirlo o eliminarlo.</p>
       <app-transaction-list [transactions]="visible()" />
       @if (visible().length < filtered().length) {
         <ion-button class="more" fill="clear" expand="block" (click)="showMore()">

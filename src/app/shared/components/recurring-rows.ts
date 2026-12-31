@@ -17,7 +17,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
     <ul class="app-card app-rows">
       @for (row of rows(); track row.key) {
         <li>
-          <a class="app-row" [routerLink]="row.link" routerDirection="forward">
+          <a class="app-row" [routerLink]="['/recurring', row.id]" routerDirection="forward">
             <ion-icon class="app-tinted-icon" [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
             <span class="app-row-text">
               <span class="app-row-title">{{ row.name }}</span>
@@ -27,8 +27,16 @@ import { MoneyPipe } from '../pipes/money.pipe';
               </span>
             </span>
           </a>
-          @if (row.isPaid) {
-            <span class="paid"><ion-icon name="checkmark-circle-outline" aria-hidden="true" /> Pagado</span>
+          @if (row.paymentId) {
+            <a
+              class="paid"
+              [routerLink]="['/transactions', row.paymentId]"
+              routerDirection="forward"
+              [attr.aria-label]="'Pagado: corregir o deshacer el pago de ' + row.name"
+            >
+              <ion-icon name="checkmark-circle-outline" aria-hidden="true" /> Pagado
+              <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+            </a>
           } @else {
             <ion-button
               size="small"
@@ -50,7 +58,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
       align-items: center;
       padding-inline-end: 12px;
     }
-    a {
+    .app-row {
       flex: 1;
       min-width: 0;
     }
@@ -63,7 +71,9 @@ import { MoneyPipe } from '../pipes/money.pipe';
       flex: none;
       align-items: center;
       gap: 4px;
+      min-height: 44px;
       font-size: 0.88rem;
+      text-decoration: none;
       color: var(--app-income);
     }
     .paid ion-icon {
@@ -96,7 +106,8 @@ export class RecurringRows {
         accountName: account?.name ?? '',
         icon: category?.icon ?? 'ellipsis-horizontal-outline',
         color: category?.color ?? null,
-        isPaid: state === 'paid',
+        // El pago se corrige o se deshace desde su movimiento.
+        paymentId: payment?.id,
         isOverdue: state === 'overdue',
         note: {
           paid: `el ${date}`,
@@ -104,8 +115,6 @@ export class RecurringRows {
           pending: `vence el ${date}`,
           later: 'desde el próximo mes',
         }[state],
-        // El pago se corrige o se deshace desde su movimiento.
-        link: payment ? ['/transactions', payment.id] : ['/recurring', item.id],
       };
     }),
   );

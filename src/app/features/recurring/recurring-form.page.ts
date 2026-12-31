@@ -31,6 +31,11 @@ import { injectClosePage } from '../../shared/utils/close-page';
           <ion-back-button defaultHref="/recurring" text="" aria-label="Volver" />
         </ion-buttons>
         <ion-title>{{ current() ? 'Editar gasto fijo' : 'Nuevo gasto fijo' }}</ion-title>
+        @if (current(); as item) {
+          <ion-buttons slot="end">
+            <ion-button color="danger" [disabled]="saving()" (click)="remove(item)">Eliminar</ion-button>
+          </ion-buttons>
+        }
       </ion-toolbar>
     </ion-header>
 
@@ -63,9 +68,6 @@ import { injectClosePage } from '../../shared/utils/close-page';
             <div class="app-secondary-actions">
               <ion-button fill="clear" [disabled]="saving()" (click)="toggle(item)">
                 {{ item.isActive ? 'Desactivar' : 'Activar' }}
-              </ion-button>
-              <ion-button fill="clear" color="danger" [disabled]="saving()" (click)="remove(item)">
-                Eliminar gasto fijo
               </ion-button>
             </div>
           }
