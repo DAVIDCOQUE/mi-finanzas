@@ -7,7 +7,7 @@ import {
 import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
-import { addMonths, formatMonth, toMonthKey } from '../../core/utils/date';
+import { formatMonth, toMonthKey } from '../../core/utils/date';
 import { computeRecurring, getRecurringTotals } from '../../core/utils/recurring';
 import { EmptyState } from '../../shared/components/empty-state';
 import { RecurringRows } from '../../shared/components/recurring-rows';
@@ -42,10 +42,6 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
               <strong>{{ totals().unpaid | money: currency() }}</strong>
               <span>de {{ totals().all | money: currency() }} al mes</span>
             </section>
-          }
-          @if (previous().length) {
-            <h2 class="app-section-title">Atrasados de {{ previousName() }}</h2>
-            <app-recurring-rows [statuses]="previous()" />
           }
           @if (statuses().length) {
             <h2 class="app-section-title">{{ monthTitle() }}</h2>
@@ -98,13 +94,8 @@ export class RecurringPage {
   private readonly month = computed(() => toMonthKey(this.today()));
   protected readonly monthTitle = computed(() => formatMonth(this.month()));
   protected readonly monthName = computed(() => this.monthTitle().split(' ')[0].toLowerCase());
-  protected readonly previousName = computed(() =>
-    formatMonth(addMonths(this.month(), -1)).split(' ')[0].toLowerCase(),
-  );
-
-  protected readonly statuses = computed(() => this.compute(this.month()));
-  protected readonly previous = computed(() =>
-    this.compute(addMonths(this.month(), -1)).filter(({ state }) => state === 'overdue'),
+  protected readonly statuses = computed(() =>
+    computeRecurring(this.ledger.recurring(), this.ledger.transactions(), this.month(), this.today()),
   );
   protected readonly inactive = computed(() => this.ledger.recurring().filter(({ isActive }) => !isActive));
 
@@ -112,8 +103,4 @@ export class RecurringPage {
   protected readonly totals = computed(() =>
     getRecurringTotals(this.statuses(), this.ledger.accountsById(), this.currency()),
   );
-
-  private compute(month: string) {
-    return computeRecurring(this.ledger.recurring(), this.ledger.transactions(), month, this.today());
-  }
 }

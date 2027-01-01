@@ -1,8 +1,8 @@
 import { Account, CurrencyCode, RecurringExpense, Transaction } from '../models';
-import { getMonthDay, toIsoDate } from './date';
+import { getMonthDay } from './date';
 
-/** `later`: su día ya había pasado al crearlo, así que ese mes no se reclama. */
-export type RecurringState = 'paid' | 'overdue' | 'pending' | 'later';
+/** `overdue`: su día ya pasó, pero el mes no ha terminado. */
+export type RecurringState = 'paid' | 'overdue' | 'pending';
 
 export interface RecurringStatus {
   item: RecurringExpense;
@@ -24,7 +24,7 @@ export function getRecurringTotals(
       continue;
     }
     total.all += payment?.amount ?? item.amount;
-    total.unpaid += state === 'overdue' || state === 'pending' ? item.amount : 0;
+    total.unpaid += state === 'paid' ? 0 : item.amount;
   }
   return total;
 }
@@ -43,7 +43,10 @@ export function findPayment(
   );
 }
 
-/** Estado de los gastos fijos en un mes, por fecha de pago. Los desactivados solo salen si se pagaron. */
+/**
+ * Estado de los gastos fijos en un mes calendario, por fecha de pago. Los desactivados solo salen si se pagaron.
+ * Cada mes empieza de nuevo: lo que no se pagó en uno no pasa al siguiente.
+ */
 export function computeRecurring(
   items: readonly RecurringExpense[],
   transactions: readonly Transaction[],
@@ -54,14 +57,7 @@ export function computeRecurring(
     .map((item): RecurringStatus => {
       const payment = findPayment(transactions, item.id, month);
       const dueDate = getMonthDay(month, item.dueDay);
-      const createdOn = toIsoDate(new Date(item.createdAt));
-      const state = payment
-        ? 'paid'
-        : dueDate < createdOn
-          ? 'later'
-          : dueDate < today
-            ? 'overdue'
-            : 'pending';
+      const state = payment ? 'paid' : dueDate < today ? 'overdue' : 'pending';
       return { item, month, dueDate, state, payment };
     })
     .filter(({ item, state }) => item.isActive || state === 'paid')

@@ -68,6 +68,8 @@ En Ajustes → Respaldo y datos:
 - **JSON:** copia completa, la única que sirve para restaurar. Se valida entera antes de escribir y
   reemplaza todos los datos en una sola transacción. **No está cifrado.**
 - **CSV:** solo movimientos, para Excel en español (`;` y coma decimal). No se puede importar.
+- **Empezar de cero:** exige escribir `CERO`, descarga un respaldo, borra los movimientos y deja las cuentas
+  en cero. Conserva cuentas, gastos fijos, presupuestos, categorías y metas.
 - **Eliminar todo:** exige escribir `BORRAR` y restablece categorías y metas iniciales.
 
 El formato lleva un número de versión (`core/utils/backup.ts`). Al cambiar el modelo de datos hay que

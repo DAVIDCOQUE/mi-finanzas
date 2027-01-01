@@ -15,10 +15,10 @@ export interface PlannedRecurring extends PlannedExpense {
 }
 
 export interface PlannedSpending {
-  /** Todos los del mes, pagados o no, más los atrasados del anterior. */
+  /** Todos los del mes, pagados o no. */
   recurring: PlannedRecurring[];
   recurringTotal: number;
-  /** Parte de `recurringTotal` que aún no se ha pagado, incluidos los que empiezan el próximo mes. */
+  /** Parte de `recurringTotal` que falta por pagar. */
   recurringUnpaid: number;
   budgets: PlannedExpense[];
   budgetsTotal: number;
@@ -34,22 +34,17 @@ export function computePlannedSpending(
   budgetStatuses: readonly BudgetStatus[],
   accounts: readonly Account[],
   currency: CurrencyCode,
-  currentMonth: string,
 ): PlannedSpending {
   const accountIds = new Set(accounts.filter((a) => a.currency === currency).map((a) => a.id));
   const recurring = recurringStatuses
-    .filter(
-      ({ item, month, state, payment }) =>
-        accountIds.has(payment?.accountId ?? item.accountId) && (month === currentMonth || state === 'overdue'),
-    )
-    .map(({ item, month, state, payment }) => ({
-      id: `${item.id} ${month}`,
+    .filter(({ item, payment }) => accountIds.has(payment?.accountId ?? item.accountId))
+    .map(({ item, state, payment }) => ({
+      id: item.id,
       name: item.name,
       categoryId: item.categoryId,
       amount: payment?.amount ?? item.amount,
       state,
     }));
-  // Los que empiezan el próximo mes también se pagarán con el dinero de hoy.
   const unpaid = recurring.filter(({ state }) => state !== 'paid');
   const budgets = budgetStatuses
     .map(({ budget, remaining }) => {

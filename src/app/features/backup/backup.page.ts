@@ -13,6 +13,7 @@ import { downloadFile } from '../../shared/utils/download-file';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const RESET_WORD = 'BORRAR';
+const START_OVER_WORD = 'CERO';
 
 @Component({
   selector: 'app-backup-page',
@@ -46,6 +47,17 @@ const RESET_WORD = 'BORRAR';
         <p>Archivo CSV con todo el historial. Sirve para analizarlo, no para restaurar la app.</p>
         <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="exportCsv()">
           Descargar CSV
+        </ion-button>
+      </section>
+
+      <section class="app-card">
+        <h2>Empezar de cero</h2>
+        <p>
+          Borra los movimientos y deja todas las cuentas y tarjetas en $ 0. Conserva tus cuentas, gastos
+          fijos, presupuestos, categorías y metas. Antes descarga un respaldo, por si cambias de idea.
+        </p>
+        <ion-button expand="block" fill="outline" color="danger" [disabled]="busy()" (click)="startOver()">
+          Poner todo en cero
         </ion-button>
       </section>
 
@@ -89,10 +101,7 @@ export class BackupPage {
 
   protected async exportJson(): Promise<void> {
     await this.run(async () => {
-      const startedAt = new Date().toISOString();
-      const content = await this.service.exportJson();
-      downloadFile(`mi-finanzas-${todayIso()}.json`, content, 'application/json');
-      await this.settings.setLastBackup(startedAt);
+      await this.downloadBackup();
       await this.notifications.showSuccess('Respaldo descargado');
     });
   }
@@ -129,6 +138,20 @@ export class BackupPage {
     });
   }
 
+  protected async startOver(): Promise<void> {
+    await this.run(async () => {
+      const total = count(this.ledger.transactions().length, 'movimiento');
+      const message =
+        `Se descargará un respaldo, se borrarán ${total} y tus cuentas quedarán en $ 0. ` +
+        `Escribe ${START_OVER_WORD} para confirmar.`;
+      if (await this.notifications.confirmTyped('Empezar de cero', message, START_OVER_WORD, 'Poner en cero')) {
+        await this.downloadBackup();
+        await this.service.startOver();
+        await this.finish('Todo quedó en cero');
+      }
+    });
+  }
+
   protected async reset(): Promise<void> {
     await this.run(async () => {
       const message = `No se puede deshacer. Escribe ${RESET_WORD} para confirmar.`;
@@ -137,6 +160,13 @@ export class BackupPage {
         await this.finish('Información eliminada');
       }
     });
+  }
+
+  private async downloadBackup(): Promise<void> {
+    const startedAt = new Date().toISOString();
+    const content = await this.service.exportJson();
+    downloadFile(`mi-finanzas-${todayIso()}.json`, content, 'application/json');
+    await this.settings.setLastBackup(startedAt);
   }
 
   /** Vuelve a Inicio y descarta las pantallas abiertas con datos que ya no existen. */

@@ -61,8 +61,8 @@ describe('gastos fijos', () => {
       computeRecurring([{ ...item, dueDay }], transactions, month, today)[0];
     expect(stateOf('2027-02', '2027-02-28')).toMatchObject({ dueDate: '2027-02-28', state: 'pending' });
     expect(stateOf('2027-02', '2027-03-01').state).toBe('overdue');
-    // El día 5 de enero ya había pasado cuando se creó.
-    expect(stateOf('2027-01', '2027-01-10', [], 5).state).toBe('later');
+    // Aunque se cree después de su día, el mes no ha terminado y falta pagarlo.
+    expect(stateOf('2027-01', '2027-01-31', [], 5).state).toBe('overdue');
     const payment = { type: 'expense', recurringId: item.id, recurringMonth: '2027-02' } as Transaction;
     expect(stateOf('2027-02', '2027-03-01', [payment]).state).toBe('paid');
     expect(computeRecurring([{ ...item, isActive: false }], [], '2027-02', '2027-02-01')).toEqual([]);

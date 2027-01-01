@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AppDatabase } from '../database/app-database';
-import { Transaction } from '../models';
+import { Account, Transaction } from '../models';
 import { needsBackup, parseBackup } from '../utils/backup';
 import { AccountService } from './account.service';
 import { BackupService } from './backup.service';
@@ -55,6 +55,19 @@ describe('respaldos', () => {
 
   afterEach(async () => {
     await db.delete();
+  });
+
+  it('empezar de cero borra movimientos y saldos, y conserva lo configurado', async () => {
+    const before = await dump();
+    await backup.startOver();
+    const after = await dump();
+    expect(after['transactions']).toEqual([]);
+    const kept = (list: unknown[]) => (list as Account[]).map(({ id, name }) => ({ id, name }));
+    expect(kept(after['accounts'])).toEqual(kept(before['accounts']));
+    expect((after['accounts'] as Account[]).every(({ initialBalance }) => initialBalance === 0)).toBe(true);
+    for (const table of ['creditCards', 'categories', 'budgets', 'goals', 'recurringExpenses', 'settings']) {
+      expect(after[table]).toEqual(before[table]);
+    }
   });
 
   it('exporta y restaura todo sin pérdidas', async () => {

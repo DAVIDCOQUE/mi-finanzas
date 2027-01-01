@@ -60,6 +60,26 @@ export class BackupService {
     await this.settings.load();
   }
 
+  /**
+   * Borra los movimientos y deja las cuentas en cero, como recién creadas.
+   * Conserva cuentas, tarjetas, categorías, gastos fijos, presupuestos y metas.
+   */
+  async startOver(): Promise<void> {
+    const { accounts, transactions } = this.db;
+    await this.db.transaction('rw', accounts, transactions, async () => {
+      await transactions.clear();
+      const now = Date.now();
+      const sorted = (await accounts.toArray()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      await accounts.bulkPut(
+        sorted.map((account, index) => {
+          // Las cuotas de la deuda inicial cuentan desde la creación. Un milisegundo conserva el orden.
+          const createdAt = new Date(now + index).toISOString();
+          return { ...account, initialBalance: 0, createdAt, updatedAt: createdAt };
+        }),
+      );
+    });
+  }
+
   /** Borra todo y deja la app como recién instalada. */
   async reset(): Promise<void> {
     await this.db.transaction('rw', this.db.tables, async () => {

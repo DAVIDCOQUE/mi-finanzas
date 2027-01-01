@@ -4,7 +4,7 @@ import { IonIcon, IonRouterLinkWithHref } from '@ionic/angular';
 import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
-import { addMonths, toMonthKey } from '../../core/utils/date';
+import { toMonthKey } from '../../core/utils/date';
 import { computeRecurring, getRecurringTotals } from '../../core/utils/recurring';
 import { MoneyPipe } from '../pipes/money.pipe';
 import { ProgressBar } from './progress-bar';
@@ -12,7 +12,7 @@ import { RecurringRows } from './recurring-rows';
 
 const VISIBLE_COUNT = 3;
 
-/** Gastos fijos por pagar, con los atrasados del mes anterior primero. */
+/** Gastos fijos del mes y los próximos por pagar. */
 @Component({
   selector: 'app-recurring-summary',
   imports: [IonIcon, IonRouterLinkWithHref, MoneyPipe, ProgressBar, RecurringRows, RouterLink],
@@ -25,7 +25,7 @@ const VISIBLE_COUNT = 3;
       </span>
       @if (ledger.recurring().length) {
         <span class="line">
-          <span class="amount">{{ (unpaid().length ? totals().unpaid : monthly()) | money: currency() }}</span>
+          <span class="amount">{{ (unpaid().length ? totals().unpaid : totals().all) | money: currency() }}</span>
           <span class="note">{{ note() }}</span>
         </span>
         @if (totals().all > 0) {
@@ -93,24 +93,14 @@ export class RecurringSummary {
   private readonly clock = inject(ClockService);
   protected readonly currency = inject(SettingsService).mainCurrency;
 
-  private readonly statuses = computed(() => this.compute(toMonthKey(this.clock.today())));
-  /** Los atrasados del mes anterior van primero. */
-  protected readonly unpaid = computed(() => {
-    const previous = this.compute(addMonths(toMonthKey(this.clock.today()), -1));
-    return [...previous, ...this.statuses()].filter(({ state }) => state === 'overdue' || state === 'pending');
+  private readonly statuses = computed(() => {
+    const today = this.clock.today();
+    return computeRecurring(this.ledger.recurring(), this.ledger.transactions(), toMonthKey(today), today);
   });
+  protected readonly unpaid = computed(() => this.statuses().filter(({ state }) => state !== 'paid'));
   protected readonly visible = computed(() => this.unpaid().slice(0, VISIBLE_COUNT));
-  protected readonly totals = computed(() => {
-    const accounts = this.ledger.accountsById();
-    const { unpaid } = getRecurringTotals(this.unpaid(), accounts, this.currency());
-    // Los que empiezan el próximo mes no son parte de este.
-    const current = this.statuses().filter(({ state }) => state !== 'later');
-    const { all, unpaid: pending } = getRecurringTotals(current, accounts, this.currency());
-    return { unpaid, all: all - pending + unpaid };
-  });
-  /** Total mensual, incluidos los que empiezan el próximo mes. */
-  protected readonly monthly = computed(
-    () => getRecurringTotals(this.statuses(), this.ledger.accountsById(), this.currency()).all,
+  protected readonly totals = computed(() =>
+    getRecurringTotals(this.statuses(), this.ledger.accountsById(), this.currency()),
   );
   protected readonly paidShare = computed(() => 1 - this.totals().unpaid / this.totals().all);
   protected readonly note = computed(() => {
@@ -120,10 +110,4 @@ export class RecurringSummary {
     }
     return `por pagar · ${count === 1 ? 'falta 1' : `faltan ${count}`}`;
   });
-
-  private compute(month: string) {
-    return computeRecurring(
-      this.ledger.recurring(), this.ledger.transactions(), month, this.clock.today(),
-    );
-  }
 }

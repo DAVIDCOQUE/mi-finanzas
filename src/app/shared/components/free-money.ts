@@ -4,9 +4,9 @@ import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { computeBudgets } from '../../core/utils/budgets';
-import { addMonths, formatMonth, toMonthKey } from '../../core/utils/date';
+import { toMonthKey } from '../../core/utils/date';
 import { computePlannedSpending } from '../../core/utils/free-money';
-import { RecurringState, computeRecurring } from '../../core/utils/recurring';
+import { computeRecurring } from '../../core/utils/recurring';
 import { MoneyPipe } from '../pipes/money.pipe';
 
 /** Lo que sobraría tras pagar los gastos fijos y agotar los presupuestos del mes. Se despliega al tocarlo. */
@@ -35,7 +35,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
           </div>
           @for (item of plan().recurring; track item.id) {
             <div class="item">
-              <dt>{{ item.name }} · {{ stateLabels()[item.state] }}</dt>
+              <dt>{{ item.name }} · {{ item.state === 'paid' ? 'pagado' : 'pendiente' }}</dt>
               <dd>{{ item.amount | money: currency() }}</dd>
             </div>
           }
@@ -162,24 +162,11 @@ export class FreeMoney {
     const transactions = this.ledger.transactions();
     const accounts = this.ledger.accounts();
     return computePlannedSpending(
-      // Incluye los atrasados del mes anterior.
-      [addMonths(month, -1), month].flatMap((key) =>
-        computeRecurring(this.ledger.recurring(), transactions, key, today),
-      ),
+      computeRecurring(this.ledger.recurring(), transactions, month, today),
       computeBudgets(this.ledger.budgets(), accounts, transactions, month, this.currency()),
       accounts,
       this.currency(),
-      month,
     );
-  });
-  protected readonly stateLabels = computed<Record<RecurringState, string>>(() => {
-    const nextMonth = formatMonth(addMonths(toMonthKey(this.clock.today()), 1));
-    return {
-      paid: 'pagado',
-      overdue: 'vencido',
-      pending: 'por pagar',
-      later: `en ${nextMonth.split(' ')[0].toLowerCase()}`,
-    };
   });
   protected readonly hasPaid = computed(() => this.plan().recurring.some(({ state }) => state === 'paid'));
   protected readonly free = computed(

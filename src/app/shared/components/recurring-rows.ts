@@ -118,7 +118,6 @@ export class RecurringRows {
           paid: `el ${date}`,
           overdue: `venció el ${date}`,
           pending: `vence el ${date}`,
-          later: 'desde el próximo mes',
         }[state],
       };
     }),
