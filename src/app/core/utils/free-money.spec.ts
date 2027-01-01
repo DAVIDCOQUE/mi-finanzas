@@ -17,12 +17,12 @@ const run = (recurring: RecurringStatus[], budgets: BudgetStatus[]) => {
 };
 
 describe('computePlannedSpending', () => {
-  it('suma solo los gastos fijos sin pagar y lo que queda en los presupuestos', () => {
+  it('suma los gastos fijos sin pagar, también los que empiezan el próximo mes, y lo que queda en los presupuestos', () => {
     const recurring = [
       fixed('arriendo', 900, 'pending'), fixed('luz', 100, 'overdue'),
       fixed('internet', 80, 'paid'), fixed('seguro', 50, 'later'),
     ];
-    expect(run(recurring, [budget('novia', 300), budget('ropa', 120)])).toEqual([1000, 420]);
+    expect(run(recurring, [budget('novia', 300), budget('ropa', 120)])).toEqual([1050, 420]);
   });
 
   it('muestra todos los del mes, pagados o no, y del anterior solo los atrasados', () => {
@@ -36,7 +36,7 @@ describe('computePlannedSpending', () => {
     expect(plan.recurring.map(({ name, amount }) => [name, amount])).toEqual([
       ['gas', 30], ['arriendo', 950], ['seguro', 50],
     ]);
-    expect(plan).toMatchObject({ recurringTotal: 1030, recurringUnpaid: 30 });
+    expect(plan).toMatchObject({ recurringTotal: 1030, recurringUnpaid: 80 });
   });
 
   it('un presupuesto superado no devuelve dinero', () => {

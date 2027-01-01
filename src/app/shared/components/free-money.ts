@@ -4,17 +4,10 @@ import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { computeBudgets } from '../../core/utils/budgets';
-import { addMonths, toMonthKey } from '../../core/utils/date';
+import { addMonths, formatMonth, toMonthKey } from '../../core/utils/date';
 import { computePlannedSpending } from '../../core/utils/free-money';
 import { RecurringState, computeRecurring } from '../../core/utils/recurring';
 import { MoneyPipe } from '../pipes/money.pipe';
-
-const STATE_LABELS: Readonly<Record<RecurringState, string>> = {
-  paid: 'pagado',
-  overdue: 'vencido',
-  pending: 'por pagar',
-  later: 'desde el próximo mes',
-};
 
 /** Lo que sobraría tras pagar los gastos fijos y agotar los presupuestos del mes. Se despliega al tocarlo. */
 @Component({
@@ -42,7 +35,7 @@ const STATE_LABELS: Readonly<Record<RecurringState, string>> = {
           </div>
           @for (item of plan().recurring; track item.id) {
             <div class="item">
-              <dt>{{ item.name }} · {{ stateLabels[item.state] }}</dt>
+              <dt>{{ item.name }} · {{ stateLabels()[item.state] }}</dt>
               <dd>{{ item.amount | money: currency() }}</dd>
             </div>
           }
@@ -179,7 +172,15 @@ export class FreeMoney {
       month,
     );
   });
-  protected readonly stateLabels = STATE_LABELS;
+  protected readonly stateLabels = computed<Record<RecurringState, string>>(() => {
+    const nextMonth = formatMonth(addMonths(toMonthKey(this.clock.today()), 1));
+    return {
+      paid: 'pagado',
+      overdue: 'vencido',
+      pending: 'por pagar',
+      later: `en ${nextMonth.split(' ')[0].toLowerCase()}`,
+    };
+  });
   protected readonly hasPaid = computed(() => this.plan().recurring.some(({ state }) => state === 'paid'));
   protected readonly free = computed(
     () => this.available() - this.plan().recurringUnpaid - this.plan().budgetsTotal,

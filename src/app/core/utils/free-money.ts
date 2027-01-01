@@ -18,7 +18,7 @@ export interface PlannedSpending {
   /** Todos los del mes, pagados o no, más los atrasados del anterior. */
   recurring: PlannedRecurring[];
   recurringTotal: number;
-  /** Parte de `recurringTotal` que falta por pagar este mes. */
+  /** Parte de `recurringTotal` que aún no se ha pagado, incluidos los que empiezan el próximo mes. */
   recurringUnpaid: number;
   budgets: PlannedExpense[];
   budgetsTotal: number;
@@ -49,7 +49,8 @@ export function computePlannedSpending(
       amount: payment?.amount ?? item.amount,
       state,
     }));
-  const unpaid = recurring.filter(({ state }) => state === 'overdue' || state === 'pending');
+  // Los que empiezan el próximo mes también se pagarán con el dinero de hoy.
+  const unpaid = recurring.filter(({ state }) => state !== 'paid');
   const budgets = budgetStatuses
     .map(({ budget, remaining }) => {
       const reserved = sum(unpaid.filter(({ categoryId }) => categoryId === budget.categoryId));
