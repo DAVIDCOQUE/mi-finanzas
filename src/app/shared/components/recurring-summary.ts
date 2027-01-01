@@ -25,7 +25,7 @@ const VISIBLE_COUNT = 3;
       </span>
       @if (ledger.recurring().length) {
         <span class="line">
-          <span class="amount">{{ totals().unpaid | money: currency() }}</span>
+          <span class="amount">{{ (unpaid().length ? totals().unpaid : monthly()) | money: currency() }}</span>
           <span class="note">{{ note() }}</span>
         </span>
         @if (totals().all > 0) {
@@ -108,11 +108,15 @@ export class RecurringSummary {
     const { all, unpaid: pending } = getRecurringTotals(current, accounts, this.currency());
     return { unpaid, all: all - pending + unpaid };
   });
+  /** Total mensual, incluidos los que empiezan el próximo mes. */
+  protected readonly monthly = computed(
+    () => getRecurringTotals(this.statuses(), this.ledger.accountsById(), this.currency()).all,
+  );
   protected readonly paidShare = computed(() => 1 - this.totals().unpaid / this.totals().all);
   protected readonly note = computed(() => {
     const count = this.unpaid().length;
     if (count === 0) {
-      return 'Todo al día';
+      return 'al mes · todo al día';
     }
     return `por pagar · ${count === 1 ? 'falta 1' : `faltan ${count}`}`;
   });

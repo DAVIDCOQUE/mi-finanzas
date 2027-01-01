@@ -1,6 +1,6 @@
 import { Account, CurrencyCode } from '../models';
 import { BudgetStatus } from './budgets';
-import { RecurringStatus } from './recurring';
+import { RecurringState, RecurringStatus } from './recurring';
 
 export interface PlannedExpense {
   id: string;
@@ -10,15 +10,23 @@ export interface PlannedExpense {
   amount: number;
 }
 
+export interface PlannedRecurring extends PlannedExpense {
+  state: RecurringState;
+}
+
 export interface PlannedSpending {
-  recurring: PlannedExpense[];
+  /** Todos los del mes, pagados o no, más los atrasados del anterior. */
+  recurring: PlannedRecurring[];
   recurringTotal: number;
+  /** Parte de `recurringTotal` que falta por pagar este mes. */
+  recurringUnpaid: number;
   budgets: PlannedExpense[];
   budgetsTotal: number;
 }
 
 /**
  * Lo que aún falta por gastar: gastos fijos sin pagar y lo que queda en los presupuestos.
+ * Lo ya pagado se muestra, pero no se descuenta: ese dinero ya salió de la cuenta.
  * Un gasto fijo cuya categoría tiene presupuesto sale de él, así que se descuenta una sola vez.
  */
 export function computePlannedSpending(
@@ -26,22 +34,37 @@ export function computePlannedSpending(
   budgetStatuses: readonly BudgetStatus[],
   accounts: readonly Account[],
   currency: CurrencyCode,
+  currentMonth: string,
 ): PlannedSpending {
   const accountIds = new Set(accounts.filter((a) => a.currency === currency).map((a) => a.id));
   const recurring = recurringStatuses
-    .filter(({ state, item }) => (state === 'overdue' || state === 'pending') && accountIds.has(item.accountId))
-    .map(({ item, month }) => ({
-      id: `${item.id} ${month}`, name: item.name, categoryId: item.categoryId, amount: item.amount,
+    .filter(
+      ({ item, month, state, payment }) =>
+        accountIds.has(payment?.accountId ?? item.accountId) && (month === currentMonth || state === 'overdue'),
+    )
+    .map(({ item, month, state, payment }) => ({
+      id: `${item.id} ${month}`,
+      name: item.name,
+      categoryId: item.categoryId,
+      amount: payment?.amount ?? item.amount,
+      state,
     }));
+  const unpaid = recurring.filter(({ state }) => state === 'overdue' || state === 'pending');
   const budgets = budgetStatuses
     .map(({ budget, remaining }) => {
-      const reserved = sum(recurring.filter(({ categoryId }) => categoryId === budget.categoryId));
+      const reserved = sum(unpaid.filter(({ categoryId }) => categoryId === budget.categoryId));
       return {
         id: budget.id, name: '', categoryId: budget.categoryId, amount: Math.max(0, remaining - reserved),
       };
     })
     .filter(({ amount }) => amount > 0);
-  return { recurring, recurringTotal: sum(recurring), budgets, budgetsTotal: sum(budgets) };
+  return {
+    recurring,
+    recurringTotal: sum(recurring),
+    recurringUnpaid: sum(unpaid),
+    budgets,
+    budgetsTotal: sum(budgets),
+  };
 }
 
 function sum(items: readonly PlannedExpense[]): number {

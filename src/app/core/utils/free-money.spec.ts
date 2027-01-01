@@ -12,8 +12,8 @@ const fixed = (name: string, amount: number, state: RecurringState, categoryId =
 const budget = (categoryId: string, remaining: number) =>
   ({ budget: { id: categoryId, categoryId }, remaining }) as BudgetStatus;
 const run = (recurring: RecurringStatus[], budgets: BudgetStatus[]) => {
-  const { recurringTotal, budgetsTotal } = computePlannedSpending(recurring, budgets, accounts, 'COP');
-  return [recurringTotal, budgetsTotal];
+  const { recurringUnpaid, budgetsTotal } = computePlannedSpending(recurring, budgets, accounts, 'COP', '2026-12');
+  return [recurringUnpaid, budgetsTotal];
 };
 
 describe('computePlannedSpending', () => {
@@ -23,6 +23,20 @@ describe('computePlannedSpending', () => {
       fixed('internet', 80, 'paid'), fixed('seguro', 50, 'later'),
     ];
     expect(run(recurring, [budget('novia', 300), budget('ropa', 120)])).toEqual([1000, 420]);
+  });
+
+  it('muestra todos los del mes, pagados o no, y del anterior solo los atrasados', () => {
+    const statuses = [
+      { ...fixed('agua', 40, 'paid'), month: '2026-11' },
+      { ...fixed('gas', 30, 'overdue'), month: '2026-11' },
+      { ...fixed('arriendo', 900, 'paid'), payment: { accountId: 'bank', amount: 950 } },
+      fixed('seguro', 50, 'later'),
+    ] as RecurringStatus[];
+    const plan = computePlannedSpending(statuses, [], accounts, 'COP', '2026-12');
+    expect(plan.recurring.map(({ name, amount }) => [name, amount])).toEqual([
+      ['gas', 30], ['arriendo', 950], ['seguro', 50],
+    ]);
+    expect(plan).toMatchObject({ recurringTotal: 1030, recurringUnpaid: 30 });
   });
 
   it('un presupuesto superado no devuelve dinero', () => {

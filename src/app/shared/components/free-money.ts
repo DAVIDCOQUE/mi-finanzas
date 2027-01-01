@@ -6,8 +6,15 @@ import { SettingsService } from '../../core/services/settings.service';
 import { computeBudgets } from '../../core/utils/budgets';
 import { addMonths, toMonthKey } from '../../core/utils/date';
 import { computePlannedSpending } from '../../core/utils/free-money';
-import { computeRecurring } from '../../core/utils/recurring';
+import { RecurringState, computeRecurring } from '../../core/utils/recurring';
 import { MoneyPipe } from '../pipes/money.pipe';
+
+const STATE_LABELS: Readonly<Record<RecurringState, string>> = {
+  paid: 'pagado',
+  overdue: 'vencido',
+  pending: 'por pagar',
+  later: 'desde el próximo mes',
+};
 
 /** Lo que sobraría tras pagar los gastos fijos y agotar los presupuestos del mes. Se despliega al tocarlo. */
 @Component({
@@ -30,15 +37,19 @@ import { MoneyPipe } from '../pipes/money.pipe';
             <dd>{{ available() | money: currency() }}</dd>
           </div>
           <div class="total">
-            <dt>Gastos fijos por pagar</dt>
-            <dd class="negative">{{ -plan().recurringTotal | money: currency() }}</dd>
+            <dt>Gastos fijos del mes</dt>
+            <dd>{{ plan().recurringTotal | money: currency() }}</dd>
           </div>
           @for (item of plan().recurring; track item.id) {
             <div class="item">
-              <dt>{{ item.name }}</dt>
+              <dt>{{ item.name }} · {{ stateLabels[item.state] }}</dt>
               <dd>{{ item.amount | money: currency() }}</dd>
             </div>
           }
+          <div class="total">
+            <dt>De esos, falta por pagar</dt>
+            <dd [class.negative]="plan().recurringUnpaid > 0">{{ 0 - plan().recurringUnpaid | money: currency() }}</dd>
+          </div>
           <div class="total">
             <dt>Lo que queda en presupuestos</dt>
             <dd class="negative">{{ -plan().budgetsTotal | money: currency() }}</dd>
@@ -54,6 +65,9 @@ import { MoneyPipe } from '../pipes/money.pipe';
             <dd [class.negative]="free() < 0">{{ shown() | money: currency() }}</dd>
           </div>
         </dl>
+        @if (hasPaid()) {
+          <p>Los gastos pagados ya salieron de tu cuenta, por eso no se restan otra vez.</p>
+        }
       </details>
     }
   `,
@@ -128,6 +142,12 @@ import { MoneyPipe } from '../pipes/money.pipe';
       padding-top: 10px;
       border-top: 1px solid var(--app-border);
     }
+    p {
+      margin: 0;
+      padding: 0 12px 12px;
+      font-size: 0.85rem;
+      color: var(--app-muted);
+    }
     dd {
       white-space: nowrap;
     }
@@ -156,10 +176,13 @@ export class FreeMoney {
       computeBudgets(this.ledger.budgets(), accounts, transactions, month, this.currency()),
       accounts,
       this.currency(),
+      month,
     );
   });
+  protected readonly stateLabels = STATE_LABELS;
+  protected readonly hasPaid = computed(() => this.plan().recurring.some(({ state }) => state === 'paid'));
   protected readonly free = computed(
-    () => this.available() - this.plan().recurringTotal - this.plan().budgetsTotal,
+    () => this.available() - this.plan().recurringUnpaid - this.plan().budgetsTotal,
   );
   protected readonly label = computed(() => (this.free() < 0 ? 'Te faltaría' : 'Te quedaría libre'));
   protected readonly shown = computed(() => Math.abs(this.free()));
