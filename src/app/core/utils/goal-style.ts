@@ -21,7 +21,8 @@ const STYLES: readonly (readonly [words: RegExp, icon: string, color: string])[]
   [/leer|libro|lectura/, 'book-outline', '#b37700'],
   [/estudi|curso|carrera|aprender|universidad|certifica|titulo/, 'school-outline', '#5b5bf0'],
   [/trabajo|empleo|negocio|empresa|cliente|freelance/, 'briefcase-outline', '#2f6bff'],
-  [/famili|pareja|amig/, 'people-outline', '#dd2a86'],
+  [/pareja|novi[oa]|espos[oa]/, 'heart-outline', '#dd2a86'],
+  [/famili|amig/, 'people-outline', '#dd2a86'],
 ];
 const FALLBACK: GoalStyle = { icon: DEFAULT_GOAL_ICON, color: '#dd2a86' };
 

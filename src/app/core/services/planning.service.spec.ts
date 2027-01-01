@@ -85,6 +85,38 @@ describe('tarjetas, categorías y presupuestos', () => {
     expect((await db.budgets.get(saved.id))?.amount).toBe(150);
   });
 
+  it('crea un presupuesto con nombre propio', async () => {
+    const { categoryId } = await budgets.saveNamed(' Novia ', { month: '2026-12', amount: 600 });
+    expect(await db.categories.get(categoryId)).toMatchObject({ name: 'Novia', kind: 'expense', icon: 'heart-outline' });
+    await expect(budgets.saveNamed('novia', { month: '2026-12', amount: 1 })).rejects.toThrow('Ya existe');
+    await expect(budgets.saveNamed('Personal', { month: '2026-12', amount: 0 })).rejects.toThrow('mayor que cero');
+    // El fallo no deja la categoría creada a medias.
+    expect(await db.categories.where('kind').equals('expense').count()).toBe(22);
+  });
+
+  it('repite los presupuestos cada mes una sola vez', async () => {
+    const amounts = async (month: string) =>
+      (await db.budgets.where('month').equals(month).toArray()).map(({ amount }) => amount);
+    await budgets.save({ categoryId: food.id, month: '2026-12', amount: 100 });
+    await budgets.startMonth('2026-12');
+    await budgets.startMonth('2027-01');
+    expect(await amounts('2027-01')).toEqual([100]);
+
+    // Lo eliminado no vuelve, ni ese mes ni el siguiente.
+    await budgets.remove((await db.budgets.where('month').equals('2027-01').first())!.id);
+    await budgets.startMonth('2027-01');
+    await budgets.startMonth('2027-02');
+    expect(await amounts('2027-01')).toEqual([]);
+    expect(await amounts('2027-02')).toEqual([]);
+  });
+
+  it('repite el último mes con presupuestos aunque la app no se abriera en varios', async () => {
+    await budgets.save({ categoryId: food.id, month: '2026-09', amount: 100 });
+    await budgets.startMonth('2026-09');
+    await budgets.startMonth('2026-12');
+    expect(await db.budgets.where('month').equals('2026-12').count()).toBe(1);
+  });
+
   it('copia un mes sin pisar lo definido ni incluir categorías inactivas', async () => {
     const pets = await categories.save(newCategory);
     for (const [categoryId, amount] of [[food.id, 100], [transport.id, 50], [pets.id, 30]] as const) {

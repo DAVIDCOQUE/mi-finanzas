@@ -6,31 +6,27 @@ import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { computeBudgets } from '../../core/utils/budgets';
 import { toMonthKey } from '../../core/utils/date';
-import { describeBudget } from '../budget-labels';
-import { ProgressBar } from './progress-bar';
+import { BudgetMeter } from './budget-meter';
 
-/** Acceso a los presupuestos con los que ya alcanzaron el 70 % este mes. */
+const VISIBLE_COUNT = 5;
+
+/** Presupuestos de este mes, del más al menos consumido. */
 @Component({
   selector: 'app-budget-summary',
-  imports: [IonIcon, IonRouterLinkWithHref, ProgressBar, RouterLink],
+  imports: [BudgetMeter, IonIcon, IonRouterLinkWithHref, RouterLink],
   template: `
     <a class="app-card" routerLink="/budgets" routerDirection="forward">
       <span class="heading">
-        <strong>Presupuestos</strong>
+        <strong>Presupuestos del mes</strong>
         <ion-icon name="chevron-forward-outline" aria-hidden="true" />
       </span>
-      @for (alert of alerts(); track alert.id) {
-        <span class="alert">
-          <span class="alert-text">
-            <span>{{ alert.name }}</span>
-            <span [class]="alert.level">{{ alert.note }}</span>
-          </span>
-          <app-progress-bar [label]="alert.name" [usage]="alert.usage" [level]="alert.level" />
-        </span>
+      @for (status of visible(); track status.budget.id) {
+        <app-budget-meter [status]="status" />
       } @empty {
-        <span class="note">
-          {{ statuses().length ? 'Todos por debajo del 70 % este mes.' : 'Define un límite mensual por categoría.' }}
-        </span>
+        <span class="note">Separa cuánto quieres gastar al mes en pareja, salidas, lo personal…</span>
+      }
+      @if (statuses().length > visible().length) {
+        <span class="note">Ver {{ statuses().length - visible().length }} más</span>
       }
     </a>
   `,
@@ -41,38 +37,22 @@ import { ProgressBar } from './progress-bar';
       color: inherit;
       text-decoration: none;
     }
-    .heading,
-    .alert-text {
+    .heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
     }
-    .alert {
-      display: block;
-      margin-top: 12px;
+    .heading ion-icon {
+      color: var(--app-muted);
     }
-    .alert-text {
-      margin-bottom: 6px;
-      font-size: 0.92rem;
+    app-budget-meter {
+      margin-top: 16px;
     }
     .note {
       display: block;
-      margin-top: 4px;
+      margin-top: 8px;
       font-size: 0.92rem;
       color: var(--app-muted);
-    }
-    ion-icon {
-      color: var(--app-muted);
-    }
-    .notice {
-      color: var(--app-notice-text);
-    }
-    .warning {
-      color: var(--app-warning);
-    }
-    .exceeded {
-      color: var(--app-expense);
     }
   `,
 })
@@ -90,15 +70,5 @@ export class BudgetSummary {
       this.settings.mainCurrency(),
     ),
   );
-  protected readonly alerts = computed(() =>
-    this.statuses()
-      .filter(({ level }) => level !== 'ok')
-      .map((status) => ({
-        id: status.budget.id,
-        name: this.ledger.categoriesById().get(status.budget.categoryId)?.name ?? '',
-        usage: status.usage,
-        level: status.level,
-        note: describeBudget(status, this.settings.mainCurrency()),
-      })),
-  );
+  protected readonly visible = computed(() => this.statuses().slice(0, VISIBLE_COUNT));
 }

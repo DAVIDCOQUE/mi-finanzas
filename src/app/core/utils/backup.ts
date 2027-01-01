@@ -220,6 +220,7 @@ function readSettings(reader: RecordReader): Settings {
     ...(reader.has('feedbackEnabled') ? { feedbackEnabled: reader.flag('feedbackEnabled') } : {}),
     mainCurrency: reader.oneOf('mainCurrency', CURRENCY_CODES),
     lastAccountId: reader.optionalText('lastAccountId'),
+    ...(reader.has('budgetsMonth') ? { budgetsMonth: reader.matching('budgetsMonth', MONTH) } : {}),
     lastBackupAt: reader.optionalText('lastBackupAt') === null ? null : reader.timestamp('lastBackupAt'),
   };
 }

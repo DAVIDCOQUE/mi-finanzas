@@ -41,32 +41,32 @@
         </span>
       </section>
       <ul class="app-card app-rows">
-        @for (row of rows(); track row.id) {
+        @for (row of rows(); track row.budget.id) {
           <li>
-            <a class="budget" [routerLink]="['/budgets', row.id]" routerDirection="forward">
-              <span class="line">
-                <span class="name">
-                  <ion-icon class="app-tinted-icon" [name]="row.icon" [style.color]="row.color" aria-hidden="true" />
-                  {{ row.name }}
-                </span>
-                <span class="detail" [class]="row.level">{{ row.note }}</span>
-              </span>
-              <app-progress-bar [label]="row.name" [usage]="row.usage" [level]="row.level" />
-              <span class="line detail">
-                <span>{{ row.spent | money: currency() }} de {{ row.amount | money: currency() }}</span>
-                @if (row.remaining >= 0) {
-                  <span>Quedan {{ row.remaining | money: currency() }}</span>
-                }
-              </span>
+            <a class="budget" [routerLink]="['/budgets', row.budget.id]" routerDirection="forward">
+              <app-budget-meter [status]="row" />
             </a>
+            @if (isCurrentMonth()) {
+              <ion-button
+                fill="clear"
+                routerLink="/transactions/new"
+                [queryParams]="{ category: row.budget.categoryId }"
+                [attr.aria-label]="'Registrar gasto en ' + row.name"
+              >
+                <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
+              </ion-button>
+            }
           </li>
         }
       </ul>
+      <p class="hint">
+        Se repiten cada mes. El dinero sigue en tu cuenta y solo baja cuando registras un gasto.
+      </p>
     } @else {
       <app-empty-state
         icon="pie-chart-outline"
         heading="Sin presupuestos este mes"
-        message="Ponle un límite a las categorías que quieras vigilar."
+        message="Separa cuánto quieres gastar en pareja, salidas o lo personal. El dinero sigue en tu cuenta y solo baja cuando registras un gasto."
       >
         @if (copySource(); as source) {
           <ion-button [disabled]="copying()" (click)="copyPrevious()">Copiar de {{ source }}</ion-button>

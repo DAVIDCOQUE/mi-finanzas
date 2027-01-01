@@ -5,6 +5,16 @@ import { createId } from '../utils/id';
 
 type CategorySeed = readonly [name: string, icon: string, color: string];
 
+/** Llegaron después de la primera versión: también se añaden a las bases ya creadas. */
+const ADDED_CATEGORIES: readonly CategorySeed[] = [
+  ['Pareja', 'heart-outline', '#dd2a86'],
+  ['Familia', 'people-outline', '#2f6bff'],
+  ['Inversión', 'stats-chart-outline', '#0891b2'],
+  ['Ropa', 'shirt-outline', '#9a45f0'],
+  ['Regalos', 'gift-outline', '#e5303f'],
+  ['Viajes', 'airplane-outline', '#5b5bf0'],
+];
+
 const EXPENSE_CATEGORIES: readonly CategorySeed[] = [
   ['Alimentación', 'cart-outline', '#0a9a54'],
   ['Vivienda', 'home-outline', '#2f6bff'],
@@ -20,6 +30,7 @@ const EXPENSE_CATEGORIES: readonly CategorySeed[] = [
   ['Compras personales', 'bag-handle-outline', '#dd2a86'],
   ['Entretenimiento', 'game-controller-outline', '#9a45f0'],
   ['Salud', 'medkit-outline', '#ee3b5b'],
+  ...ADDED_CATEGORIES,
   ['Otros', 'ellipsis-horizontal-outline', '#64748b'],
 ];
 
@@ -34,12 +45,27 @@ function withEntityFields<T extends object>(data: T, now: string): T & Entity {
   return { ...data, id: createId(), createdAt: now, updatedAt: now };
 }
 
+function buildCategories(kind: CategoryKind, seeds: readonly CategorySeed[], now: string): Category[] {
+  return seeds.map(([name, icon, color]) =>
+    withEntityFields<EntityData<Category>>({ name, kind, icon, color, isActive: true }, now),
+  );
+}
+
 export function buildDefaultCategories(now: string): Category[] {
-  const build = (kind: CategoryKind, seeds: readonly CategorySeed[]) =>
-    seeds.map(([name, icon, color]) =>
-      withEntityFields<EntityData<Category>>({ name, kind, icon, color, isActive: true }, now),
-    );
-  return [...build('expense', EXPENSE_CATEGORIES), ...build('income', INCOME_CATEGORIES)];
+  return [
+    ...buildCategories('expense', EXPENSE_CATEGORIES, now),
+    ...buildCategories('income', INCOME_CATEGORIES, now),
+  ];
+}
+
+/** Categorías añadidas después, salvo las que ya existan con ese nombre. */
+export function buildAddedCategories(existing: readonly Category[], now: string): Category[] {
+  const names = new Set(
+    existing.filter(({ kind }) => kind === 'expense').map(({ name }) => name.toLocaleLowerCase('es')),
+  );
+  return buildCategories('expense', ADDED_CATEGORIES, now).filter(
+    ({ name }) => !names.has(name.toLocaleLowerCase('es')),
+  );
 }
 
 export function buildDefaultGoals(now: string): Goal[] {

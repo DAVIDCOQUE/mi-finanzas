@@ -4,7 +4,7 @@ import {
   Account, Budget, Category, CreditCard, Goal, RecurringExpense, Settings, Transaction,
 } from '../models';
 import { toVividColor } from '../utils/colors';
-import { buildDefaultCategories, buildDefaultGoals, buildDefaultSettings } from './seed-data';
+import { buildAddedCategories, buildDefaultCategories, buildDefaultGoals, buildDefaultSettings } from './seed-data';
 
 export const DATABASE_NAME = 'mi-finanzas';
 
@@ -48,6 +48,12 @@ export class AppDatabase extends Dexie {
           item.color = toVividColor(item.color);
         }
       });
+    });
+
+    // Añade las categorías nuevas a las bases que ya existían.
+    this.version(4).stores({}).upgrade(async (tx) => {
+      const table = tx.table<Category>('categories');
+      await table.bulkAdd(buildAddedCategories(await table.toArray(), new Date().toISOString()));
     });
 
     // Se ejecuta una sola vez, al crear la base. No incluye cuentas ni movimientos ficticios.

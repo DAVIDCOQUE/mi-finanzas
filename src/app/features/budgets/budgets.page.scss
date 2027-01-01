@@ -11,9 +11,15 @@
   }
 }
 
+li {
+  display: flex;
+  align-items: center;
+}
+
 .budget {
-  display: block;
-  padding: 14px 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 4px 14px 16px;
   color: inherit;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
@@ -26,17 +32,6 @@
   gap: 12px;
 }
 
-.name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-
-  ion-icon {
-    font-size: 20px;
-  }
-}
-
 app-progress-bar {
   margin: 10px 0 8px;
 }
@@ -46,18 +41,12 @@ app-progress-bar {
   color: var(--app-muted);
 }
 
-.notice {
-  color: var(--app-notice-text);
-}
-
-.warning {
-  color: var(--app-warning);
-}
-
-.exceeded {
-  color: var(--app-expense);
-}
-
 ul {
   margin-top: 12px;
+}
+
+.hint {
+  margin: 12px 4px 0;
+  font-size: 0.88rem;
+  color: var(--app-muted);
 }

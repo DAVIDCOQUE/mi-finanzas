@@ -85,6 +85,8 @@ describe('gastos fijos', () => {
     await db.open();
     expect(await db.accounts.toArray()).toEqual([{ id: 'a', name: 'Banco' }]);
     expect(await db.recurringExpenses.count()).toBe(0);
-    expect((await db.categories.toArray()).map(({ color }) => color)).toEqual(['#ee3b5b', '#123456']);
+    const colors = (await db.categories.bulkGet(['c', 'd'])).map((category) => category?.color);
+    expect(colors).toEqual(['#ee3b5b', '#123456']);
+    expect(await db.categories.where('kind').equals('expense').count()).toBe(6);
   });
 });

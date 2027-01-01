@@ -1,12 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { CATEGORY_ICONS } from '../icons';
-import { EntityData, ExpenseTransaction, SETTINGS_ID, Transaction } from '../models';
+import { Category, EntityData, ExpenseTransaction, SETTINGS_ID, Transaction } from '../models';
 import { AppDatabase } from './app-database';
 import { BudgetRepository } from './repositories/budget.repository';
 import { CategoryRepository } from './repositories/category.repository';
 import { GoalRepository } from './repositories/goal.repository';
 import { SettingsRepository } from './repositories/settings.repository';
 import { TransactionRepository } from './repositories/transaction.repository';
+import { buildAddedCategories } from './seed-data';
+
+describe('categorías añadidas después', () => {
+  it('no repite las que ya existen, aunque cambien las mayúsculas', () => {
+    const added = buildAddedCategories([{ name: 'pareja', kind: 'expense' } as Category], '2026-12-31');
+    expect(added.map(({ name }) => name)).toEqual(['Familia', 'Inversión', 'Ropa', 'Regalos', 'Viajes']);
+  });
+});
 
 describe('AppDatabase', () => {
   let db: AppDatabase;
@@ -30,7 +38,7 @@ describe('AppDatabase', () => {
 
   it('crea categorías, metas y ajustes, pero ninguna cuenta ni movimiento', async () => {
     const categories = await TestBed.inject(CategoryRepository).findAll();
-    expect(categories.filter((c) => c.kind === 'expense')).toHaveLength(15);
+    expect(categories.filter((c) => c.kind === 'expense')).toHaveLength(21);
     expect(categories.filter((c) => c.kind === 'income')).toHaveLength(4);
     expect(categories.every((c) => CATEGORY_ICONS.includes(c.icon))).toBe(true);
 
@@ -51,7 +59,7 @@ describe('AppDatabase', () => {
     await db.open();
 
     expect(await db.transactions.get(created.id)).toEqual(created);
-    expect(await db.categories.count()).toBe(19);
+    expect(await db.categories.count()).toBe(25);
   });
 
   it('reemplaza un movimiento sin dejar campos del tipo anterior', async () => {

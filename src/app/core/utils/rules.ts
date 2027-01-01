@@ -129,6 +129,10 @@ export function validateCategory(
   return /^#[\da-f]{6}$/i.test(data.color) ? null : 'Elige un color.';
 }
 
+export function validateBudgetAmount(amount: number): string | null {
+  return isPositiveAmount(amount) ? null : 'Escribe un importe mayor que cero.';
+}
+
 export function validateBudget(
   data: EntityData<Budget>,
   budgets: readonly Budget[],
@@ -138,8 +142,9 @@ export function validateBudget(
   if (!categories.some(({ id, kind }) => id === data.categoryId && kind === 'expense')) {
     return 'Elige una categoría.';
   }
-  if (!isPositiveAmount(data.amount)) {
-    return 'Escribe un importe mayor que cero.';
+  const problem = validateBudgetAmount(data.amount);
+  if (problem) {
+    return problem;
   }
   const isRepeated = budgets.some(
     ({ id, categoryId, month }) =>

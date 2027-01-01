@@ -20,5 +20,7 @@ export interface Settings extends Entity {
   mainCurrency: CurrencyCode;
   /** Última cuenta usada, para preseleccionarla al registrar. */
   lastAccountId: string | null;
+  /** Último mes `YYYY-MM` al que se pasaron los presupuestos. */
+  budgetsMonth?: string;
   lastBackupAt: string | null;
 }

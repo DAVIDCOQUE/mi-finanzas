@@ -25,6 +25,8 @@
         <div>
           <app-totals-card />
 
+          <app-budget-summary />
+
           <a class="app-card month" routerLink="/reports" routerDirection="forward">
             <span class="heading">
               <strong>{{ monthTitle() }}</strong>
@@ -41,8 +43,6 @@
               <app-category-bars [spending]="spending()" [currency]="currency()" [limit]="5" />
             </div>
           }
-
-          <app-budget-summary />
         </div>
         <div>
           <h2 class="title">Cuentas</h2>

@@ -1,5 +1,6 @@
-import { Account, Budget, CurrencyCode, Transaction } from '../models';
+import { Account, Budget, Category, CurrencyCode, EntityData, Transaction } from '../models';
 import { toMonthKey } from './date';
+import { DEFAULT_GOAL_ICON, suggestGoalStyle } from './goal-style';
 
 /** Tramos de alerta: 70 %, 90 % y 100 % del presupuesto. */
 export type BudgetLevel = 'ok' | 'notice' | 'warning' | 'exceeded';
@@ -22,6 +23,14 @@ export function getBudgetLevel(usage: number): BudgetLevel {
     return 'warning';
   }
   return usage >= 0.7 ? 'notice' : 'ok';
+}
+
+/** Categoría que se crea junto con un presupuesto que tiene nombre propio. */
+export function buildBudgetCategory(name: string): EntityData<Category> {
+  const style = suggestGoalStyle(name);
+  const { icon, color } =
+    style.icon === DEFAULT_GOAL_ICON ? { icon: 'bag-handle-outline', color: '#9a45f0' } : style;
+  return { name: name.trim(), kind: 'expense', icon, color, isActive: true };
 }
 
 /** Hacia abajo, para no anunciar el 100 % antes de alcanzarlo. */

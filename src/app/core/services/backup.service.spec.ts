@@ -72,7 +72,7 @@ describe('respaldos', () => {
     await backup.reset();
     expect(await db.accounts.count()).toBe(0);
     expect(await db.budgets.count()).toBe(0);
-    expect(await db.categories.count()).toBe(19);
+    expect(await db.categories.count()).toBe(25);
     expect(await db.goals.count()).toBe(3);
     expect(TestBed.inject(SettingsService).theme()).toBe('light');
   });

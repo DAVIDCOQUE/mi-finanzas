@@ -5,11 +5,12 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { BudgetService } from '../../core/services/budget.service';
+import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { computeBudgets, getBudgetLevel } from '../../core/utils/budgets';
 import { addMonths, formatMonth, todayIso, toMonthKey } from '../../core/utils/date';
-import { describeBudget } from '../../shared/budget-labels';
+import { BudgetMeter } from '../../shared/components/budget-meter';
 import { EmptyState } from '../../shared/components/empty-state';
 import { ProgressBar } from '../../shared/components/progress-bar';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
@@ -17,7 +18,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
 @Component({
   selector: 'app-budgets-page',
   imports: [
-    EmptyState, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink, IonRouterLinkWithHref,
+    BudgetMeter, EmptyState, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink, IonRouterLinkWithHref,
     IonTitle, IonToolbar, MoneyPipe, ProgressBar, RouterLink,
   ],
   templateUrl: './budgets.page.html',
@@ -29,6 +30,8 @@ export class BudgetsPage {
   protected readonly currency = inject(SettingsService).mainCurrency;
 
   protected readonly month = signal(toMonthKey(todayIso()));
+  private readonly today = inject(ClockService).today;
+  protected readonly isCurrentMonth = computed(() => this.month() === toMonthKey(this.today()));
   protected readonly monthTitle = computed(() => formatMonth(this.month()));
   private readonly previousMonth = computed(() => addMonths(this.month(), -1));
   protected readonly copying = signal(false);
@@ -45,15 +48,7 @@ export class BudgetsPage {
   protected readonly rows = computed(() =>
     this.statuses().map((status) => {
       const category = this.ledger.categoriesById().get(status.budget.categoryId);
-      return {
-        ...status,
-        id: status.budget.id,
-        amount: status.budget.amount,
-        name: category?.name ?? 'Sin categoría',
-        icon: category?.icon ?? 'ellipsis-horizontal-outline',
-        color: category?.color ?? null,
-        note: describeBudget(status, this.currency()),
-      };
+      return { ...status, name: category?.name ?? 'Sin categoría' };
     }),
   );
   protected readonly total = computed(() => {

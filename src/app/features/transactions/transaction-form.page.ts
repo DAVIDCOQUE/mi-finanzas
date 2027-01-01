@@ -13,11 +13,14 @@ import { LedgerService } from '../../core/services/ledger.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { TransactionService } from '../../core/services/transaction.service';
+import { computeBudgets } from '../../core/utils/budgets';
+import { toMonthKey } from '../../core/utils/date';
 import { parseAmount, toAmountText } from '../../core/utils/money';
 import { validateTransaction } from '../../core/utils/rules';
 import { countCategoryUse } from '../../core/utils/usage';
 import { ACCOUNT_TYPES } from '../../shared/account-types';
 import { AmountInput } from '../../shared/components/amount-input';
+import { BudgetMeter } from '../../shared/components/budget-meter';
 import { Choice, ChoiceGroup } from '../../shared/components/choice-group';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Keypad } from '../../shared/components/keypad';
@@ -33,11 +36,16 @@ const SAVED_MESSAGES: Readonly<Record<TransactionType, string>> = {
 @Component({
   selector: 'app-transaction-form-page',
   imports: [
-    AmountInput, ChoiceGroup, EmptyState, IonBackButton, IonButton, IonButtons, IonContent,
+    AmountInput, BudgetMeter, ChoiceGroup, EmptyState, IonBackButton, IonButton, IonButtons, IonContent,
     IonFooter, IonHeader, IonLabel, IonRouterLink, IonSegment, IonSegmentButton, IonTitle,
     IonToolbar, Keypad, MoneyPipe, ReactiveFormsModule, RouterLink,
   ],
   templateUrl: './transaction-form.page.html',
+  styles: `
+    .budget {
+      margin-bottom: 8px;
+    }
+  `,
 })
 export class TransactionFormPage implements ViewDidEnter {
   protected readonly ledger = inject(LedgerService);
@@ -119,15 +127,20 @@ export class TransactionFormPage implements ViewDidEnter {
       .filter((account) => account.id !== this.value().accountId)
       .map(toAccountChoice),
   );
-  /** Las categorías más usadas van primero. */
+  /** Primero las que tienen presupuesto ese mes, y después las más usadas. */
   protected readonly categoryChoices = computed<Choice[]>(() => {
-    const { type } = this.value();
+    const { type, date } = this.value();
+    const month = toMonthKey(date);
+    const budgeted = new Set(
+      this.ledger.budgets().filter((budget) => budget.month === month).map(({ categoryId }) => categoryId),
+    );
     const uses = countCategoryUse(this.ledger.transactions());
     return this.ledger
       .categories()
       .filter((c) => c.kind === type && (c.isActive || c.id === this.originalCategoryId()))
       .sort(
         (a, b) =>
+          Number(budgeted.has(b.id)) - Number(budgeted.has(a.id)) ||
           (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'es'),
       )
       .map(({ id, name, icon, color }) => ({ id, label: name, icon, color }));
@@ -162,6 +175,25 @@ export class TransactionFormPage implements ViewDidEnter {
       today: this.today(),
     }),
   );
+
+  /** Presupuesto elegido, contando ya el gasto que se está escribiendo. */
+  protected readonly budgetStatus = computed(() => {
+    const data = this.data();
+    const currency = this.settings.mainCurrency();
+    if (data.type !== 'expense' || this.currency() !== currency) {
+      return null;
+    }
+    const { categoryId } = data;
+    const others = this.ledger.transactions().filter(({ id }) => id !== this.id);
+    const [status] = computeBudgets(
+      this.ledger.budgets().filter((budget) => budget.categoryId === categoryId),
+      this.ledger.accounts(),
+      [...others, { ...data, id: '', createdAt: '', updatedAt: '' }],
+      toMonthKey(data.date),
+      currency,
+    );
+    return status ?? null;
+  });
 
   constructor() {
     effect(() => {
@@ -281,6 +313,7 @@ export class TransactionFormPage implements ViewDidEnter {
       type: target ? 'transfer' : 'expense',
       accountId: source?.id ?? '',
       toAccountId: target?.id ?? '',
+      categoryId: target ? '' : (params.get('category') ?? ''),
     });
   }
 

@@ -109,6 +109,9 @@
     @if (submitted() && problem(); as message) {
       <p role="alert">{{ message }}</p>
     }
+    @if (budgetStatus(); as status) {
+      <app-budget-meter class="budget" [status]="status" [compact]="true" />
+    }
     @if (!editingText()) {
       <app-keypad (pressed)="pressKey($event)" />
     }
