@@ -4,12 +4,13 @@ import { IonIcon, IonRouterLinkWithHref } from '@ionic/angular';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { createTotals } from '../../core/utils/balances';
+import { FreeMoney } from './free-money';
 import { MoneyPipe } from '../pipes/money.pipe';
 
 /** Dinero disponible tras la cuota de las tarjetas. Ahorros, inversión y deuda van aparte. */
 @Component({
   selector: 'app-totals-card',
-  imports: [IonIcon, IonRouterLinkWithHref, MoneyPipe, RouterLink],
+  imports: [FreeMoney, IonIcon, IonRouterLinkWithHref, MoneyPipe, RouterLink],
   host: { class: 'app-card' },
   template: `
     @for (total of totals(); track total.currency; let first = $first) {
@@ -31,6 +32,9 @@ import { MoneyPipe } from '../pipes/money.pipe';
               <dd class="negative">{{ -total.cardPayments | money: total.currency }}</dd>
             </div>
           </dl>
+        }
+        @if (first) {
+          <app-free-money [available]="total.available - total.cardPayments" />
         }
         @if (total.savings !== 0 || total.investment !== 0 || total.debt > 0) {
           <dl class="apart">

@@ -14,7 +14,7 @@ import { MoneyPipe } from '../pipes/money.pipe';
   selector: 'app-recurring-rows',
   imports: [IonButton, IonIcon, IonRouterLinkWithHref, MoneyPipe, RouterLink],
   template: `
-    <ul class="app-card app-rows">
+    <ul class="app-rows" [class.app-card]="!flat()">
       @for (row of rows(); track row.key) {
         <li>
           <a class="app-row" [routerLink]="['/recurring', row.id]" routerDirection="forward">
@@ -53,6 +53,9 @@ import { MoneyPipe } from '../pipes/money.pipe';
     </ul>
   `,
   styles: `
+    ul {
+      padding: 0;
+    }
     li {
       display: flex;
       align-items: center;
@@ -86,6 +89,8 @@ import { MoneyPipe } from '../pipes/money.pipe';
 })
 export class RecurringRows {
   readonly statuses = input.required<readonly RecurringStatus[]>();
+  /** Sin tarjeta propia, para incluirlas dentro de otra. */
+  readonly flat = input(false);
   private readonly ledger = inject(LedgerService);
   private readonly service = inject(RecurringExpenseService);
   private readonly notifications = inject(NotificationService);

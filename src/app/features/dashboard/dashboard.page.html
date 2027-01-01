@@ -25,6 +25,8 @@
         <div>
           <app-totals-card />
 
+          <app-recurring-summary />
+
           <app-budget-summary />
 
           <a class="app-card month" routerLink="/reports" routerDirection="forward">
@@ -34,8 +36,6 @@
             </span>
             <app-flow-summary [flow]="flow()" [currency]="currency()" />
           </a>
-
-          <app-recurring-summary />
 
           @if (spending().length) {
             <h2 class="title">En qué gastas</h2>

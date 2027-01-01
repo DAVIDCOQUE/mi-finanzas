@@ -1,4 +1,4 @@
-import { RecurringExpense, Transaction } from '../models';
+import { Account, CurrencyCode, RecurringExpense, Transaction } from '../models';
 import { getMonthDay, toIsoDate } from './date';
 
 /** `later`: su día ya había pasado al crearlo, así que ese mes no se reclama. */
@@ -10,6 +10,23 @@ export interface RecurringStatus {
   dueDate: string;
   state: RecurringState;
   payment: Transaction | null;
+}
+
+/** Total de los gastos fijos de un mes y lo que falta por pagar. Solo suma los de una moneda. */
+export function getRecurringTotals(
+  statuses: readonly RecurringStatus[],
+  accounts: ReadonlyMap<string, Account>,
+  currency: CurrencyCode,
+): { all: number; unpaid: number } {
+  const total = { all: 0, unpaid: 0 };
+  for (const { item, state, payment } of statuses) {
+    if (accounts.get(payment?.accountId ?? item.accountId)?.currency !== currency) {
+      continue;
+    }
+    total.all += payment?.amount ?? item.amount;
+    total.unpaid += state === 'overdue' || state === 'pending' ? item.amount : 0;
+  }
+  return total;
 }
 
 /** Pago registrado de un gasto fijo en un mes. */

@@ -8,7 +8,7 @@ import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { addMonths, formatMonth, toMonthKey } from '../../core/utils/date';
-import { computeRecurring } from '../../core/utils/recurring';
+import { computeRecurring, getRecurringTotals } from '../../core/utils/recurring';
 import { EmptyState } from '../../shared/components/empty-state';
 import { RecurringRows } from '../../shared/components/recurring-rows';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
@@ -109,18 +109,9 @@ export class RecurringPage {
   protected readonly inactive = computed(() => this.ledger.recurring().filter(({ isActive }) => !isActive));
 
   /** Solo suma los que se pagan en la moneda principal. */
-  protected readonly totals = computed(() => {
-    const total = { all: 0, unpaid: 0 };
-    for (const { item, state, payment } of this.statuses()) {
-      const accountId = payment?.accountId ?? item.accountId;
-      if (this.ledger.accountsById().get(accountId)?.currency !== this.currency()) {
-        continue;
-      }
-      total.all += payment?.amount ?? item.amount;
-      total.unpaid += state === 'overdue' || state === 'pending' ? item.amount : 0;
-    }
-    return total;
-  });
+  protected readonly totals = computed(() =>
+    getRecurringTotals(this.statuses(), this.ledger.accountsById(), this.currency()),
+  );
 
   private compute(month: string) {
     return computeRecurring(this.ledger.recurring(), this.ledger.transactions(), month, this.today());
