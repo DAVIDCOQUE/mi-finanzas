@@ -1,43 +1,66 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonIcon, IonRouterLinkWithHref } from '@ionic/angular';
 import { LedgerService } from '../../core/services/ledger.service';
 import { SettingsService } from '../../core/services/settings.service';
+import { createTotals } from '../../core/utils/balances';
 import { MoneyPipe } from '../pipes/money.pipe';
 
-/** Dinero disponible, deuda de tarjetas y ahorros, con cada moneda por separado. */
+/** Dinero disponible tras la cuota de las tarjetas. Ahorros, inversión y deuda van aparte. */
 @Component({
   selector: 'app-totals-card',
-  imports: [MoneyPipe],
+  imports: [IonIcon, IonRouterLinkWithHref, MoneyPipe, RouterLink],
   host: { class: 'app-card' },
   template: `
     @for (total of totals(); track total.currency; let first = $first) {
       <section>
-        @if (first || total.available !== 0) {
+        @if (first || total.available !== 0 || total.cardPayments > 0) {
           <p class="caption">Disponible{{ first ? '' : ' en ' + total.currency }}</p>
-          <p class="amount" [class.main]="first" [class.negative]="total.available < 0">
-            {{ total.available | money: total.currency }}
+          <p class="amount" [class.main]="first" [class.negative]="total.available < total.cardPayments">
+            {{ total.available - total.cardPayments | money: total.currency }}
           </p>
         }
-        <dl>
-          @if (total.debt > 0) {
+        @if (total.cardPayments > 0) {
+          <dl>
             <div>
-              <dt>Deuda de tarjetas</dt>
-              <dd class="negative">{{ total.debt | money: total.currency }}</dd>
+              <dt>Banco, billetera y efectivo</dt>
+              <dd>{{ total.available | money: total.currency }}</dd>
             </div>
             <div>
-              <dt>Libre tras pagar tarjetas</dt>
-              <dd [class.negative]="total.available < total.debt">
-                {{ total.available - total.debt | money: total.currency }}
-              </dd>
+              <dt>Próximo pago de tarjetas</dt>
+              <dd class="negative">{{ -total.cardPayments | money: total.currency }}</dd>
             </div>
-          }
-          @if (total.reserved !== 0) {
-            <div>
-              <dt>Ahorros e inversión</dt>
-              <dd>{{ total.reserved | money: total.currency }}</dd>
-            </div>
-          }
-        </dl>
+          </dl>
+        }
+        @if (total.savings !== 0 || total.investment !== 0 || total.debt > 0) {
+          <dl class="apart">
+            @if (total.savings !== 0) {
+              <div>
+                <dt>Ahorros</dt>
+                <dd>{{ total.savings | money: total.currency }}</dd>
+              </div>
+            }
+            @if (total.investment !== 0) {
+              <div>
+                <dt>Inversión</dt>
+                <dd>{{ total.investment | money: total.currency }}</dd>
+              </div>
+            }
+            @if (total.debt > 0) {
+              <div>
+                <dt>Deuda total de tarjetas</dt>
+                <dd>{{ total.debt | money: total.currency }}</dd>
+              </div>
+            }
+          </dl>
+        }
       </section>
+    }
+    @for (card of cardsToComplete(); track card.id) {
+      <a [routerLink]="['/accounts', card.id]" routerDirection="forward">
+        Pon a cuántas cuotas es la deuda de {{ card.name }}
+        <ion-icon name="chevron-forward-outline" aria-hidden="true" />
+      </a>
     }
   `,
   styles: `
@@ -78,6 +101,26 @@ import { MoneyPipe } from '../pipes/money.pipe';
     }
     dd {
       font-weight: 600;
+      white-space: nowrap;
+    }
+    .apart {
+      margin-top: 12px;
+      padding-top: 4px;
+      border-top: 1px solid var(--app-border);
+    }
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      margin-top: 6px;
+      font-size: 0.92rem;
+      text-decoration: none;
+      color: var(--ion-color-primary);
+    }
+    a ion-icon {
+      flex: none;
     }
     .negative,
     .amount.negative {
@@ -95,8 +138,18 @@ export class TotalsCard {
     const totals = this.ledger.totals();
     const main = totals.find((total) => total.currency === currency);
     return [
-      main ?? { currency, available: 0, reserved: 0, debt: 0 },
+      main ?? createTotals(currency),
       ...totals.filter((total) => total !== main),
     ];
   });
+  /** Tarjetas con deuda cuya cuota aún no se puede calcular. */
+  protected readonly cardsToComplete = computed(() =>
+    this.ledger.accounts().filter(
+      ({ id, type, isActive }) =>
+        type === 'credit' &&
+        isActive &&
+        (this.ledger.balances().get(id) ?? 0) < 0 &&
+        (this.ledger.cardPayments().get(id)?.isIncomplete ?? true),
+    ),
+  );
 }

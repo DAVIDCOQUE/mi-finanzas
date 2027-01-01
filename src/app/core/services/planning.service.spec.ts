@@ -110,6 +110,21 @@ describe('tarjetas, categorías y presupuestos', () => {
     expect(await amounts('2027-02')).toEqual([]);
   });
 
+  it('no repite los que son de un solo mes', async () => {
+    await budgets.save({ categoryId: food.id, month: '2026-12', amount: 100 });
+    await budgets.save({ categoryId: transport.id, month: '2026-12', amount: 50, repeats: false });
+    await budgets.startMonth('2026-12');
+    await budgets.startMonth('2027-01');
+    const next = await db.budgets.where('month').equals('2027-01').toArray();
+    expect(next.map(({ amount }) => amount)).toEqual([100]);
+  });
+
+  it('valida el número de cuotas', async () => {
+    await expect(accounts.save(card, undefined, { ...details, installments: 0 })).rejects.toThrow('cuotas');
+    await expect(accounts.save(card, undefined, { ...details, installments: NaN })).rejects.toThrow('cuotas');
+    await expect(accounts.save(card, undefined, { ...details, installments: 12 })).resolves.toBeDefined();
+  });
+
   it('repite el último mes con presupuestos aunque la app no se abriera en varios', async () => {
     await budgets.save({ categoryId: food.id, month: '2026-09', amount: 100 });
     await budgets.startMonth('2026-09');

@@ -23,6 +23,8 @@ export interface ExpenseTransaction extends TransactionBase {
   /** Gasto fijo que paga, junto con el mes `YYYY-MM` al que corresponde. */
   recurringId?: string;
   recurringMonth?: string;
+  /** Cuotas sin interés de una compra con tarjeta. */
+  installments?: number;
 }
 
 /** Incluye el pago de tarjeta: una transferencia cuyo destino es una cuenta `credit`. */

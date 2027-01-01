@@ -48,10 +48,11 @@ const NAMED = 'named';
       @if (loaded()) {
         <form class="app-form" [formGroup]="form" (ngSubmit)="save()">
           <app-amount-input
-            [label]="'Límite para ' + monthTitle()"
+            label="Límite al mes"
             formControlName="amount"
             [currency]="currency()"
           />
+          <app-choice-group label="¿Cuándo aplica?" formControlName="repeats" [choices]="repeatChoices()" />
           @if (isNamed()) {
             <label class="app-field">
               <span>Nombre</span>
@@ -96,7 +97,12 @@ export class BudgetFormPage {
   private readonly id = this.route.paramMap.get('id');
   protected readonly currency = inject(SettingsService).mainCurrency;
 
-  protected readonly form = inject(NonNullableFormBuilder).group({ amount: '', name: '', categoryId: '' });
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    amount: '',
+    name: '',
+    categoryId: '',
+    repeats: 'always',
+  });
   private readonly value = toSignal(
     this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
     { initialValue: this.form.getRawValue() },
@@ -109,6 +115,11 @@ export class BudgetFormPage {
 
   private readonly month = computed(() => this.current()?.month ?? this.requestedMonth());
   protected readonly monthTitle = computed(() => formatMonth(this.month()).toLocaleLowerCase('es'));
+
+  protected readonly repeatChoices = computed<Choice[]>(() => [
+    { id: 'always', label: 'Todos los meses' },
+    { id: 'once', label: `Solo ${this.monthTitle()}` },
+  ]);
 
   /** Categorías de gasto activas que aún no tienen presupuesto en el mes. */
   protected readonly categoryChoices = computed<Choice[]>(() => {
@@ -143,6 +154,7 @@ export class BudgetFormPage {
     categoryId: this.value().categoryId,
     month: this.month(),
     amount: parseAmount(this.value().amount, this.currency()) ?? 0,
+    repeats: this.value().repeats === 'always',
   }));
   protected readonly problem = computed(() => {
     const categories = this.ledger.categories();
@@ -169,10 +181,11 @@ export class BudgetFormPage {
       return;
     }
     const data = this.data();
+    const { categoryId, ...named } = data;
     await this.run(
       () =>
         this.isNamed()
-          ? this.service.saveNamed(this.value().name, { month: data.month, amount: data.amount })
+          ? this.service.saveNamed(this.value().name, named)
           : this.service.save(data, this.id ?? undefined),
       'Presupuesto guardado',
     );
@@ -204,6 +217,7 @@ export class BudgetFormPage {
       this.form.patchValue({
         amount: toAmountText(budget.amount, this.currency()),
         categoryId: budget.categoryId,
+        repeats: budget.repeats === false ? 'once' : 'always',
       });
     }
     this.loaded.set(true);

@@ -14,6 +14,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { TransactionService } from '../../core/services/transaction.service';
 import { computeBudgets } from '../../core/utils/budgets';
+import { getInstallmentAmount } from '../../core/utils/credit-cards';
 import { toMonthKey } from '../../core/utils/date';
 import { parseAmount, toAmountText } from '../../core/utils/money';
 import { validateTransaction } from '../../core/utils/rules';
@@ -26,6 +27,8 @@ import { EmptyState } from '../../shared/components/empty-state';
 import { Keypad } from '../../shared/components/keypad';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { injectClosePage } from '../../shared/utils/close-page';
+
+const KEYPAD_RETURN_MS = 250;
 
 const SAVED_MESSAGES: Readonly<Record<TransactionType, string>> = {
   expense: 'Gasto guardado',
@@ -67,6 +70,7 @@ export class TransactionFormPage implements ViewDidEnter {
     type: 'expense' as TransactionType,
     amount: '',
     toAmount: '',
+    installments: '1',
     accountId: '',
     toAccountId: '',
     categoryId: '',
@@ -86,6 +90,7 @@ export class TransactionFormPage implements ViewDidEnter {
   protected readonly saving = signal(false);
   /** Al escribir texto se abre el teclado del sistema y el propio estorba. */
   protected readonly editingText = signal(false);
+  private editingTimer?: ReturnType<typeof setTimeout>;
 
   private readonly amountInput = viewChild<AmountInput>('amountInput');
   private readonly toAmountInput = viewChild<AmountInput>('toAmountInput');
@@ -115,6 +120,20 @@ export class TransactionFormPage implements ViewDidEnter {
       return 0;
     }
     return Math.max(0, -(this.ledger.balances().get(target.id) ?? 0));
+  });
+
+  protected readonly isCardPurchase = computed(
+    () => this.value().type === 'expense' && this.account()?.type === 'credit',
+  );
+  protected readonly monthlyAmount = computed(() => {
+    const data = this.data();
+    const installments = data.type === 'expense' ? (data.installments ?? 0) : 0;
+    return installments > 1 ? getInstallmentAmount(data.amount, installments, this.currency()) : 0;
+  });
+  /** Próximo pago pendiente, si es menor que la deuda completa. */
+  protected readonly installmentAmount = computed(() => {
+    const pending = this.ledger.cardPayments().get(this.value().toAccountId)?.pending ?? 0;
+    return pending < this.payoffAmount() ? pending : 0;
   });
 
   protected readonly accountChoices = computed(() =>
@@ -161,7 +180,9 @@ export class TransactionFormPage implements ViewDidEnter {
         value.type === 'expense' && original?.type === 'expense' && original.recurringId
           ? { recurringId: original.recurringId, recurringMonth: original.recurringMonth }
           : {};
-      return { ...base, type: value.type, categoryId: value.categoryId, ...paid };
+      const installments = value.installments.trim();
+      const plan = this.isCardPurchase() && installments ? { installments: Number(installments) } : {};
+      return { ...base, type: value.type, categoryId: value.categoryId, ...paid, ...plan };
     }
     const toAmount = this.isCrossCurrency()
       ? (parseAmount(value.toAmount, this.targetCurrency()) ?? 0)
@@ -217,6 +238,17 @@ export class TransactionFormPage implements ViewDidEnter {
     }
   }
 
+  protected startEditing(): void {
+    clearTimeout(this.editingTimer);
+    this.editingText.set(true);
+  }
+
+  /** Espera a que termine el toque: si el teclado vuelve antes, tapa lo que se está tocando. */
+  protected endEditing(): void {
+    clearTimeout(this.editingTimer);
+    this.editingTimer = setTimeout(() => this.editingText.set(false), KEYPAD_RETURN_MS);
+  }
+
   protected setType(value: unknown): void {
     const type = this.types.find((option) => option.value === value)?.value;
     if (!type || type === this.form.controls.type.value) {
@@ -242,6 +274,10 @@ export class TransactionFormPage implements ViewDidEnter {
 
   protected payInFull(): void {
     this.form.controls.amount.setValue(toAmountText(this.payoffAmount(), this.currency()));
+  }
+
+  protected payInstallment(): void {
+    this.form.controls.amount.setValue(toAmountText(this.installmentAmount(), this.currency()));
   }
 
   protected pressKey(key: string): void {
@@ -323,7 +359,11 @@ export class TransactionFormPage implements ViewDidEnter {
       this.ledger.accountsById().get(id)?.currency ?? this.settings.mainCurrency();
     const common = { type, accountId, description, date, amount: toAmountText(amount, currencyOf(accountId)) };
     if (transaction.type !== 'transfer') {
-      return { ...common, categoryId: transaction.categoryId };
+      const installments =
+        transaction.type === 'expense' && this.ledger.accountsById().get(accountId)?.type === 'credit'
+          ? String(transaction.installments ?? '')
+          : '1';
+      return { ...common, categoryId: transaction.categoryId, installments };
     }
     const { toAccountId, toAmount } = transaction;
     return { ...common, toAccountId, toAmount: toAmountText(toAmount, currencyOf(toAccountId)) };

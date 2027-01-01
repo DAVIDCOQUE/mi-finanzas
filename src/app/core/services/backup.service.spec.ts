@@ -31,15 +31,18 @@ describe('respaldos', () => {
     const card = await accounts.save(
       { name: 'Tarjeta', type: 'credit', currency: 'COP', initialBalance: -500, isActive: true },
       undefined,
-      { creditLimit: 9000, statementDay: 20, paymentDueDay: 5 },
+      { creditLimit: 9000, statementDay: 20, paymentDueDay: 5, installments: 6 },
     );
     const { id: categoryId } = (await db.categories.toArray()).find((c) => c.name === 'Otros')!;
     const common = { accountId: bank.id, date: '2026-01-15' };
     await movements.save({ ...common, type: 'expense', amount: 1250, categoryId, description: '=SUMA(1;2) "x"' });
     await movements.save({
+      ...common, accountId: card.id, type: 'expense', amount: 1200, categoryId, description: 'Celular', installments: 12,
+    });
+    await movements.save({
       ...common, type: 'transfer', amount: 300, toAmount: 300, toAccountId: card.id, description: '',
     });
-    await TestBed.inject(BudgetService).save({ categoryId, month: '2026-01', amount: 5000 });
+    await TestBed.inject(BudgetService).save({ categoryId, month: '2026-01', amount: 5000, repeats: false });
     const recurring = TestBed.inject(RecurringExpenseService);
     const rent = await recurring.save({
       name: 'Arriendo', amount: 700, categoryId, accountId: bank.id, dueDay: 5, isActive: true,
@@ -47,7 +50,7 @@ describe('respaldos', () => {
     await recurring.pay(rent.id, '2026-01');
     const [goal] = await db.goals.toArray();
     await db.goals.update(goal.id, { color: '#e5303f' });
-    await db.settings.toCollection().modify({ accent: 'purple', feedbackEnabled: false });
+    await db.settings.toCollection().modify({ accent: 'purple', feedbackEnabled: false, budgetsMonth: '2026-01' });
   });
 
   afterEach(async () => {

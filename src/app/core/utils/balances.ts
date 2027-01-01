@@ -1,4 +1,5 @@
 import { Account, AccountType, CurrencyCode, Transaction } from '../models';
+import { CardPayment } from './credit-cards';
 
 const AVAILABLE_TYPES: readonly AccountType[] = ['bank', 'wallet', 'cash'];
 
@@ -32,30 +33,40 @@ export interface CurrencyTotals {
   currency: CurrencyCode;
   /** Bancos, billeteras y efectivo. */
   available: number;
-  /** Ahorros e inversión. */
-  reserved: number;
+  savings: number;
+  investment: number;
   /** Deuda total de tarjetas, en positivo. Un saldo a favor no compensa la deuda de otra. */
   debt: number;
+  /** Lo que falta para el próximo pago de las tarjetas. */
+  cardPayments: number;
+}
+
+export function createTotals(currency: CurrencyCode): CurrencyTotals {
+  return { currency, available: 0, savings: 0, investment: 0, debt: 0, cardPayments: 0 };
 }
 
 /** Totales de las cuentas activas por moneda. Nunca se suman monedas distintas. */
 export function computeTotals(
   accounts: readonly Account[],
   balances: ReadonlyMap<string, number>,
+  cardPayments: ReadonlyMap<string, CardPayment>,
 ): CurrencyTotals[] {
   const totals = new Map<CurrencyCode, CurrencyTotals>();
   for (const { id, type, currency, isActive } of accounts) {
     if (!isActive) {
       continue;
     }
-    const total = totals.get(currency) ?? { currency, available: 0, reserved: 0, debt: 0 };
+    const total = totals.get(currency) ?? createTotals(currency);
     const balance = balances.get(id) ?? 0;
     if (type === 'credit') {
       total.debt += Math.max(0, -balance);
+      total.cardPayments += cardPayments.get(id)?.pending ?? 0;
     } else if (AVAILABLE_TYPES.includes(type)) {
       total.available += balance;
+    } else if (type === 'savings') {
+      total.savings += balance;
     } else {
-      total.reserved += balance;
+      total.investment += balance;
     }
     totals.set(currency, total);
   }

@@ -5,6 +5,7 @@ import { Account } from '../../core/models';
 import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { formatShortDate, nextMonthDay } from '../../core/utils/date';
+import { formatMoney } from '../../core/utils/money';
 import { ACCOUNT_TYPES } from '../account-types';
 import { MoneyPipe } from '../pipes/money.pipe';
 
@@ -45,8 +46,11 @@ export class AccountRows {
     if (type === 'credit') {
       const card = this.ledger.creditCardsByAccount().get(id);
       const due = card && formatShortDate(nextMonthDay(card.paymentDueDay, this.clock.today()));
+      const pending = this.ledger.cardPayments().get(id)?.pending;
       detail = owes
-        ? `Deuda${due ? ` · paga hasta el ${due}` : ' actual'}`
+        ? pending
+          ? `Paga ${formatMoney(pending, currency)} hasta el ${due}`
+          : 'Deuda total'
         : balance > 0
           ? 'Saldo a favor'
           : 'Sin deuda';

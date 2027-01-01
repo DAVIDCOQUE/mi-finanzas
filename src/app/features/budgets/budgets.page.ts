@@ -32,6 +32,7 @@ export class BudgetsPage {
   protected readonly month = signal(toMonthKey(todayIso()));
   private readonly today = inject(ClockService).today;
   protected readonly isCurrentMonth = computed(() => this.month() === toMonthKey(this.today()));
+  protected readonly isFutureMonth = computed(() => this.month() > toMonthKey(this.today()));
   protected readonly monthTitle = computed(() => formatMonth(this.month()));
   private readonly previousMonth = computed(() => addMonths(this.month(), -1));
   protected readonly copying = signal(false);
@@ -60,7 +61,7 @@ export class BudgetsPage {
   /** Mes anterior si hay algo que copiar. */
   protected readonly copySource = computed(() => {
     const month = this.previousMonth();
-    return this.ledger.budgets().some((budget) => budget.month === month) ? formatMonth(month) : null;
+    return this.ledger.budgets().some((budget) => budget.month === month && budget.repeats !== false) ? formatMonth(month) : null;
   });
 
   protected moveMonth(count: number): void {

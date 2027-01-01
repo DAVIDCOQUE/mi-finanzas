@@ -1,9 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
-  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink, IonTitle,
-  IonToolbar,
+  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink,
+  IonRouterLinkWithHref, IonTitle, IonToolbar,
 } from '@ionic/angular';
+import { Transaction } from '../../core/models';
 import { ClockService } from '../../core/services/clock.service';
 import { LedgerService } from '../../core/services/ledger.service';
 import { getBudgetLevel } from '../../core/utils/budgets';
@@ -20,7 +21,7 @@ const RECENT_COUNT = 30;
   selector: 'app-credit-card-page',
   imports: [
     EmptyState, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink,
-    IonTitle, IonToolbar, MoneyPipe, ProgressBar, RouterLink, TransactionList,
+    IonRouterLinkWithHref, IonTitle, IonToolbar, MoneyPipe, ProgressBar, RouterLink, TransactionList,
   ],
   templateUrl: './credit-card.page.html',
   styles: `
@@ -57,6 +58,28 @@ const RECENT_COUNT = 30;
       font-weight: 600;
       text-align: right;
     }
+    .due {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .app-row app-progress-bar {
+      height: 6px;
+      margin-top: 6px;
+    }
+    .monthly {
+      flex: none;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .complete {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 6px;
+      font-size: 0.92rem;
+      text-decoration: none;
+      color: var(--ion-color-primary);
+    }
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -83,6 +106,22 @@ export class CreditCardPage {
   });
   protected readonly balance = computed(() => this.ledger.balances().get(this.id) ?? 0);
   protected readonly details = computed(() => this.ledger.creditCardsByAccount().get(this.id));
+  protected readonly payment = computed(() => {
+    const payment = this.ledger.cardPayments().get(this.id);
+    return payment && {
+      ...payment,
+      date: formatShortDate(payment.dueDate),
+      plans: payment.plans
+        .filter(({ current, installments }) => current >= 1 && current <= installments)
+        .map(({ transaction, ...plan }) => ({
+          ...plan,
+          id: transaction?.id ?? 'initial',
+          title: transaction ? this.getTitle(transaction) : 'Deuda inicial',
+          total: transaction?.amount ?? -(this.account()?.initialBalance ?? 0),
+          link: transaction ? ['/transactions', transaction.id] : ['/accounts', this.id],
+        })),
+    };
+  });
   protected readonly status = computed(() => {
     const card = this.details();
     if (!card) {
@@ -102,6 +141,12 @@ export class CreditCardPage {
       .filter((t) => t.accountId === this.id || (t.type === 'transfer' && t.toAccountId === this.id))
       .slice(0, RECENT_COUNT),
   );
+
+  private getTitle(transaction: Transaction): string {
+    const category =
+      transaction.type === 'transfer' ? null : this.ledger.categoriesById().get(transaction.categoryId);
+    return transaction.description || (category?.name ?? 'Avance');
+  }
 }
 
 function describeDays(days: number): string {

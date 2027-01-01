@@ -60,8 +60,14 @@
         }
       </ul>
       <p class="hint">
-        Se repiten cada mes. El dinero sigue en tu cuenta y solo baja cuando registras un gasto.
+        Los de «Todos los meses» se repiten solos. El dinero sigue en tu cuenta y solo baja cuando registras un gasto.
       </p>
+    } @else if (isFutureMonth()) {
+      <app-empty-state
+        icon="calendar-outline"
+        heading="Este mes aún no empieza"
+        message="Ese día aparecen aquí, en cero, tus presupuestos de «Todos los meses»."
+      />
     } @else {
       <app-empty-state
         icon="pie-chart-outline"

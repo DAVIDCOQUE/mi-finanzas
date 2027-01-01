@@ -47,6 +47,11 @@
           <app-choice-group label="Hacia" formControlName="toAccountId" [choices]="targetChoices()" />
           @if (payoffAmount(); as debt) {
             <div class="app-suggestions">
+              @if (installmentAmount(); as installment) {
+                <button type="button" (click)="payInstallment()">
+                  Próximo pago: {{ installment | money: currency() }}
+                </button>
+              }
               <button type="button" (click)="payInFull()">
                 Pagar toda la deuda: {{ debt | money: currency() }}
               </button>
@@ -69,6 +74,23 @@
             [choices]="accountChoices()"
             [singleRow]="true"
           />
+          @if (isCardPurchase()) {
+            <label class="app-field">
+              <span>¿A cuántas cuotas?</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                formControlName="installments"
+                maxlength="3"
+                autocomplete="off"
+                (focus)="startEditing()"
+                (blur)="endEditing()"
+              />
+            </label>
+            @if (monthlyAmount(); as monthly) {
+              <p class="app-hint">Pagas {{ monthly | money: currency() }} al mes, sin intereses.</p>
+            }
+          }
           <app-choice-group
             label="Categoría"
             formControlName="categoryId"
@@ -83,8 +105,8 @@
             formControlName="description"
             maxlength="120"
             autocomplete="off"
-            (focus)="editingText.set(true)"
-            (blur)="editingText.set(false)"
+            (focus)="startEditing()"
+            (blur)="endEditing()"
           />
         </label>
         <label class="app-field">

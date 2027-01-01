@@ -34,12 +34,12 @@ describe('reglas contables', () => {
   ];
   const run = (...transactions: Transaction[]) => {
     const balances = computeBalances(accounts, transactions);
-    return { balances, totals: computeTotals(accounts, balances)[0], flow: computeFlow(accounts, transactions) };
+    return { balances, totals: computeTotals(accounts, balances, new Map())[0], flow: computeFlow(accounts, transactions) };
   };
 
   it('sin movimientos, el saldo es el inicial', () => {
     const { totals, flow } = run();
-    expect(totals).toEqual({ currency: 'COP', available: 1000, reserved: 50, debt: 200 });
+    expect(totals).toEqual({ currency: 'COP', available: 1000, savings: 50, investment: 0, debt: 200, cardPayments: 0 });
     expect(flow).toEqual([]);
   });
 
@@ -78,20 +78,20 @@ describe('reglas contables', () => {
 
   it('el saldo a favor de una tarjeta no oculta la deuda de otra', () => {
     const cards = [account('a', 'credit', 100), account('b', 'credit', -300)];
-    expect(computeTotals(cards, computeBalances(cards, []))[0].debt).toBe(300);
+    expect(computeTotals(cards, computeBalances(cards, []), new Map())[0].debt).toBe(300);
   });
 
   it('no mezcla monedas y usa el importe recibido en destino', () => {
     const mixed = [account('bank', 'bank', 1000), account('okx', 'investment', 0, 'USDT')];
     const balances = computeBalances(mixed, [transfer(400, 'bank', 'okx', 7)]);
-    expect(computeTotals(mixed, balances)).toEqual([
-      { currency: 'COP', available: 600, reserved: 0, debt: 0 },
-      { currency: 'USDT', available: 0, reserved: 7, debt: 0 },
+    expect(computeTotals(mixed, balances, new Map())).toEqual([
+      { currency: 'COP', available: 600, savings: 0, investment: 0, debt: 0, cardPayments: 0 },
+      { currency: 'USDT', available: 0, savings: 0, investment: 7, debt: 0, cardPayments: 0 },
     ]);
   });
 
   it('excluye de los totales las cuentas inactivas', () => {
     const inactive = [account('old', 'bank', 900, 'COP', false)];
-    expect(computeTotals(inactive, computeBalances(inactive, []))).toEqual([]);
+    expect(computeTotals(inactive, computeBalances(inactive, []), new Map())).toEqual([]);
   });
 });

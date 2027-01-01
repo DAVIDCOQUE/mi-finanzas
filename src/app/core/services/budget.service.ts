@@ -68,15 +68,15 @@ export class BudgetService {
     return this.budgets.remove(id);
   }
 
-  /** Copia los presupuestos de otro mes, salvo los ya definidos y los de categorías inactivas. */
+  /** Copia los presupuestos que se repiten, salvo los ya definidos y los de categorías inactivas. */
   copyMonth(from: string, to: string): Promise<void> {
     return this.db.transaction('rw', this.db.budgets, this.db.categories, async () => {
       const defined = new Set((await this.budgets.findByMonth(to)).map((budget) => budget.categoryId));
       const active = new Set(
         (await this.categories.findAll()).filter((c) => c.isActive).map((c) => c.id),
       );
-      for (const { categoryId, amount } of await this.budgets.findByMonth(from)) {
-        if (active.has(categoryId) && !defined.has(categoryId)) {
+      for (const { categoryId, amount, repeats } of await this.budgets.findByMonth(from)) {
+        if (repeats !== false && active.has(categoryId) && !defined.has(categoryId)) {
           await this.budgets.create({ categoryId, amount, month: to });
         }
       }

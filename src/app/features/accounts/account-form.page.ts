@@ -51,6 +51,7 @@ export class AccountFormPage {
     creditLimit: '',
     statementDay: '',
     paymentDueDay: '',
+    installments: '',
   });
   private readonly value = toSignal(
     this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
@@ -104,7 +105,7 @@ export class AccountFormPage {
   });
   /** Solo existe en tarjetas de crédito. */
   private readonly details = computed<CreditCardDetails | undefined>(() => {
-    const { type, currency, creditLimit, statementDay, paymentDueDay } = this.value();
+    const { type, currency, creditLimit, statementDay, paymentDueDay, installments } = this.value();
     if (type !== 'credit') {
       return undefined;
     }
@@ -112,6 +113,7 @@ export class AccountFormPage {
       creditLimit: parseAmount(creditLimit, currency) ?? 0,
       statementDay: Number(statementDay),
       paymentDueDay: Number(paymentDueDay),
+      ...(installments.trim() ? { installments: Number(installments) } : {}),
     };
   });
   protected readonly problem = computed(() => {
@@ -194,6 +196,7 @@ export class AccountFormPage {
           creditLimit: toAmountText(card.creditLimit, currency),
           statementDay: String(card.statementDay),
           paymentDueDay: String(card.paymentDueDay),
+          installments: card.installments ? String(card.installments) : '',
         });
       }
       if (this.hasTransactions()) {

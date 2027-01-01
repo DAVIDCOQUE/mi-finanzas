@@ -18,6 +18,15 @@ function isPositiveAmount(amount: number): boolean {
   return Number.isSafeInteger(amount) && amount > 0;
 }
 
+/** Alcanza para un préstamo a 30 años, que también se lleva como tarjeta. */
+const MAX_INSTALLMENTS = 360;
+
+function validateInstallments(installments = 1): string | null {
+  return Number.isInteger(installments) && installments >= 1 && installments <= MAX_INSTALLMENTS
+    ? null
+    : `El número de cuotas debe estar entre 1 y ${MAX_INSTALLMENTS}.`;
+}
+
 export function validateTransaction(
   data: EntityData<Transaction>,
   { accounts, categories, today }: TransactionContext,
@@ -49,6 +58,10 @@ export function validateTransaction(
     }
     if (!categories.some(({ id, kind }) => id === data.categoryId && kind === data.type)) {
       return 'Elige una categoría.';
+    }
+    const problem = data.type === 'expense' ? validateInstallments(data.installments) : null;
+    if (problem) {
+      return problem;
     }
   }
   if (!isIsoDate(data.date)) {
@@ -100,7 +113,10 @@ export function validateCreditCard(data: CreditCardDetails): string | null {
   if (!isMonthDay(data.statementDay)) {
     return 'El día de corte debe estar entre 1 y 31.';
   }
-  return isMonthDay(data.paymentDueDay) ? null : 'El día de pago debe estar entre 1 y 31.';
+  if (!isMonthDay(data.paymentDueDay)) {
+    return 'El día de pago debe estar entre 1 y 31.';
+  }
+  return validateInstallments(data.installments);
 }
 
 /** `current` es la categoría que se edita, o `null` si es nueva. */

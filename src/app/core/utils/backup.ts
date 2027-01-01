@@ -132,6 +132,7 @@ function readCreditCard(reader: RecordReader): CreditCard {
     creditLimit: reader.integer('creditLimit'),
     statementDay: reader.integer('statementDay'),
     paymentDueDay: reader.integer('paymentDueDay'),
+    ...(reader.has('installments') ? { installments: reader.integer('installments') } : {}),
   };
 }
 
@@ -146,12 +147,18 @@ function readTransaction(reader: RecordReader): Transaction {
   const type = reader.oneOf('type', ['income', 'expense', 'transfer']);
   return type === 'transfer'
     ? { ...base, type, toAccountId: reader.text('toAccountId'), toAmount: reader.integer('toAmount') }
-    : { ...base, type, categoryId: reader.text('categoryId'), ...readPaidRecurring(reader, type) };
+    : { ...base, type, categoryId: reader.text('categoryId'), ...readExpenseDetails(reader, type) };
 }
 
-function readPaidRecurring(reader: RecordReader, type: 'income' | 'expense') {
-  const recurringId = type === 'expense' ? reader.optionalText('recurringId') : null;
-  return recurringId ? { recurringId, recurringMonth: reader.matching('recurringMonth', MONTH) } : {};
+function readExpenseDetails(reader: RecordReader, type: 'income' | 'expense') {
+  if (type === 'income') {
+    return {};
+  }
+  const recurringId = reader.optionalText('recurringId');
+  return {
+    ...(recurringId ? { recurringId, recurringMonth: reader.matching('recurringMonth', MONTH) } : {}),
+    ...(reader.has('installments') ? { installments: reader.integer('installments') } : {}),
+  };
 }
 
 function readRecurring(reader: RecordReader): RecurringExpense {
@@ -183,6 +190,7 @@ function readBudget(reader: RecordReader): Budget {
     categoryId: reader.text('categoryId'),
     month: reader.matching('month', MONTH),
     amount: reader.integer('amount'),
+    ...(reader.has('repeats') ? { repeats: reader.flag('repeats') } : {}),
   };
 }
 

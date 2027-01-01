@@ -71,6 +71,21 @@
             />
           </label>
         </div>
+        <label class="app-field">
+          <span>Cuotas de la deuda inicial (opcional)</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="3"
+            placeholder="Por ejemplo, 12"
+            autocomplete="off"
+            formControlName="installments"
+          />
+        </label>
+        <p class="app-hint">
+          También se usan en las compras que no tengan cuotas propias. De Disponible solo se resta el
+          pago del mes, sin intereses.
+        </p>
       }
 
       <app-choice-group label="Moneda" formControlName="currency" [choices]="currencyChoices" />

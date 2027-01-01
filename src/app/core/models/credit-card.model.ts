@@ -9,4 +9,6 @@ export interface CreditCard extends Entity {
   statementDay: number;
   /** Día del mes (1-31). En meses más cortos aplica el último día. */
   paymentDueDay: number;
+  /** Cuotas de la deuda inicial y de las compras que no indican las suyas. */
+  installments?: number;
 }

@@ -61,6 +61,48 @@
         </div>
       }
 
+      @if (payment(); as payment) {
+        <h2 class="app-section-title">Próximo pago</h2>
+        <section class="app-card">
+          <p class="due">{{ payment.pending | money: card.currency }}</p>
+          <p class="caption">
+            @if (payment.pending > 0) {
+              Hasta el {{ payment.date }}. Ya está restado de tu dinero disponible.
+            } @else {
+              Nada por pagar hasta el {{ payment.date }}.
+            }
+          </p>
+          @if (payment.isIncomplete) {
+            <a class="complete" [routerLink]="['/accounts', id]" routerDirection="forward">
+              Pon a cuántas cuotas es la deuda que falta por sumar
+            </a>
+          }
+        </section>
+
+        @if (payment.plans.length) {
+          <h2 class="app-section-title">Compras a cuotas</h2>
+          <ul class="app-card app-rows">
+            @for (plan of payment.plans; track plan.id) {
+              <li>
+                <a class="app-row" [routerLink]="plan.link" routerDirection="forward">
+                  <span class="app-row-text">
+                    <span class="app-row-title">{{ plan.title }}</span>
+                    <span class="app-row-detail">
+                      Cuota {{ plan.current }} de {{ plan.installments }} · {{ plan.id === 'initial' ? 'eran' : 'costó' }} {{ plan.total | money: card.currency }}
+                    </span>
+                    <app-progress-bar [label]="plan.title" [usage]="plan.current / plan.installments" />
+                  </span>
+                  <span class="monthly">
+                    <strong>{{ plan.monthly | money: card.currency }}</strong>
+                    <span class="app-row-detail">al mes</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+
       <app-transaction-list [transactions]="recent()" />
     } @else {
       <app-empty-state
